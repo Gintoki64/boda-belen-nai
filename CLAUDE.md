@@ -517,3 +517,5 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   Niebla) y "Moguer y Trigueros". Nuevos: Hotel León (La Palma), Hostal El Lirio (Bollullos), Casa
   rural deluxe (Bonares, sin nota: solo 2 opiniones) y Casa Dalia (Moguer). Descartados: La Casa del
   Castillo (Niebla, 310 €/noche, 1 opinión) y Apartamento El Encanto (Villarrasa, 495 €, sin opiniones).
+- (Mismo día) A petición del usuario se quitaron las notas de Booking (los `<em>8,0</em>`) de todos los
+  alojamientos: no volver a ponerlas.
