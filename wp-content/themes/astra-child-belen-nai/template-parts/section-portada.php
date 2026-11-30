@@ -17,6 +17,12 @@ $fecha_iso     = trim( $fecha_boda . 'T' . ( $hora_ceremonia ?: '00:00' ) );
 <section id="portada" class="boda-seccion boda-seccion--portada">
 
 	<div class="boda-seccion__contenido">
+		<img
+			class="boda-portada__logo"
+			src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/logo-boda.png' ); ?>"
+			width="170" height="170" alt=""
+		/>
+
 		<?php if ( $invitado ) : ?>
 			<p class="boda-portada__saludo">Querido/a <?php echo esc_html( $invitado['nombre'] ); ?>,</p>
 		<?php endif; ?>

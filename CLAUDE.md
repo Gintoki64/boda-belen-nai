@@ -519,3 +519,12 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   Castillo (Niebla, 310 €/noche, 1 opinión) y Apartamento El Encanto (Villarrasa, 495 €, sin opiniones).
 - (Mismo día) A petición del usuario se quitaron las notas de Booking (los `<em>8,0</em>`) de todos los
   alojamientos: no volver a ponerlas.
+- **Quitado "Cómo llegar y aparcamiento"** de `section-ceremonia.php` (subido y verificado). El ajuste
+  `indicaciones_aparcamiento` sigue en wp-admin pero ya no se pinta.
+- **Logo y mapa ilustrado** (subidos por FTPS y verificados en Chrome): originales del usuario en la raíz
+  (`faviconLogo.jpeg`, `mapaConceptual.jpeg`, fondo negro). Convertidos con Pillow a granate `#752a22`
+  sobre transparente (alfa = rojo/115; la silueta blanca de la Virgen del mapa queda granate) →
+  `assets/images/logo-boda.png` (170², encima de los nombres en la portada, `.boda-portada__logo`),
+  `mapa-boda.png` (1400×827, al principio de "Ceremonia y celebración", `.boda-ceremonia__ilustracion`,
+  máx. 640px) e iconos `icono-32.png`, `icono-192.png`, `apple-touch-icon.png` (fondo crema), que
+  header.php enlaza solo si no hay icono del sitio puesto en Personalizar.

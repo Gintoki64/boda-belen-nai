@@ -1,6 +1,7 @@
 <?php
 /**
- * 3. Ceremonia y celebración: hora, lugar, mapa embebido, cómo llegar y aparcamiento.
+ * 3. Ceremonia y celebración: mapa ilustrado del recorrido, hora, lugar y mapas embebidos.
+ * ("Cómo llegar y aparcamiento" quitado a petición del usuario el 2026-11-30.)
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -11,6 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<div class="boda-seccion__contenido">
 		<h2 class="boda-seccion__titulo">Ceremonia y celebración</h2>
+
+		<figure class="boda-ceremonia__ilustracion">
+			<img
+				src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/mapa-boda.png' ); ?>"
+				width="1400" height="827" loading="lazy" decoding="async"
+				alt="Mapa ilustrado: de Sevilla a Villarrasa, donde es la ceremonia, y de allí a Lucena del Puerto, donde es la celebración"
+			/>
+		</figure>
 
 		<div class="boda-ceremonia__bloques">
 			<div class="boda-ceremonia__bloque">
@@ -49,11 +58,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 		</div>
 
-		<?php if ( rsvp_boda_get_option( 'indicaciones_aparcamiento' ) ) : ?>
-			<div class="boda-ceremonia__aparcamiento">
-				<h3>Cómo llegar y aparcamiento</h3>
-				<p><?php echo nl2br( esc_html( rsvp_boda_get_option( 'indicaciones_aparcamiento' ) ) ); ?></p>
-			</div>
-		<?php endif; ?>
 	</div>
 </section>

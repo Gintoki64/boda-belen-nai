@@ -18,6 +18,12 @@ list( $og_imagen, $og_ancho, $og_alto ) = boda_theme_og_imagen();
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#752a22">
+	<?php if ( ! has_site_icon() ) : // Logo de la boda como icono, salvo que se ponga otro en Personalizar. ?>
+		<?php $boda_img = get_stylesheet_directory_uri() . '/assets/images/'; ?>
+		<link rel="icon" type="image/png" sizes="32x32" href="<?php echo esc_url( $boda_img . 'icono-32.png' ); ?>">
+		<link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url( $boda_img . 'icono-192.png' ); ?>">
+		<link rel="apple-touch-icon" href="<?php echo esc_url( $boda_img . 'apple-touch-icon.png' ); ?>">
+	<?php endif; ?>
 
 	<meta property="og:type" content="website">
 	<meta property="og:locale" content="es_ES">

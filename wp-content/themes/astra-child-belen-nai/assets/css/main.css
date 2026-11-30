@@ -286,6 +286,13 @@ img {
 	background: radial-gradient(ellipse 65% 50% at center, rgba(250, 247, 242, 0.92), rgba(250, 247, 242, 0.6) 50%, transparent 82%);
 }
 
+.boda-portada__logo {
+	display: block;
+	width: clamp(64px, 14vw, 96px);
+	height: auto;
+	margin: 0 auto 0.75em;
+}
+
 .boda-portada__saludo {
 	font-size: 1.1rem;
 	margin-bottom: 0.5em;
@@ -658,6 +665,18 @@ img {
 .boda-ceremonia__bloques {
 	display: grid;
 	gap: 2em;
+}
+
+/* Mapa ilustrado (granate sobre transparente) encima de los dos bloques. */
+.boda-ceremonia__ilustracion {
+	margin: 0 auto 1.5em;
+	max-width: 640px;
+}
+
+.boda-ceremonia__ilustracion img {
+	display: block;
+	width: 100%;
+	height: auto;
 }
 
 /* Etiqueta pequeña en vez de un titular grande para "Ceremonia"/"Banquete": ya tenemos el
