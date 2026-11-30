@@ -103,7 +103,7 @@ class RSVP_Boda_Admin {
 
 		fputcsv(
 			$salida,
-			array( 'Nombre', 'Asiste', 'Acompañantes', 'Nombres acompañantes', 'Alergias', 'Menú infantil', 'Bus', 'Parada', 'Canción', 'Teléfono', 'Email', 'Fecha' ),
+			array( 'Nombre', 'Asiste', 'Acompañantes', 'Nombres acompañantes', 'Alergias', 'Menú infantil', 'Autobús', 'Parada', 'Canción', 'Teléfono', 'Email', 'Fecha' ),
 			';'
 		);
 

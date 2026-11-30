@@ -528,3 +528,7 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   `mapa-boda.png` (1400×827, al principio de "Ceremonia y celebración", `.boda-ceremonia__ilustracion`,
   máx. 640px) e iconos `icono-32.png`, `icono-192.png`, `apple-touch-icon.png` (fondo crema), que
   header.php enlaza solo si no hay icono del sitio puesto en Personalizar.
+- **"Bus" → "Autobús"** en todo lo visible (subido y verificado): título de la sección, pregunta del
+  formulario, correo a la pareja, columna/filtros/resumen de Confirmaciones, CSV y etiquetas de Ajustes.
+  Las claves (`bus_activado`, `necesita_bus`, `parada_bus`, `bus_paradas`…) no se tocan. Ojo: los
+  textos de los ajustes (`bus_horario`, paradas) los escribe el usuario y no se cambiaron.

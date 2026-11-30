@@ -103,9 +103,9 @@ class RSVP_Boda_Settings {
 				),
 			),
 			'transporte'        => array(
-				'titulo' => 'Transporte / bus',
+				'titulo' => 'Transporte / autobús',
 				'campos' => array(
-					array( 'bus_activado', 'Hay bus organizado', 'checkbox' ),
+					array( 'bus_activado', 'Hay autobús organizado', 'checkbox' ),
 					array( 'bus_horario', 'Horario', 'textarea' ),
 					array( 'bus_paradas', 'Paradas (una por línea, formato "Parada;Hora")', 'textarea' ),
 				),

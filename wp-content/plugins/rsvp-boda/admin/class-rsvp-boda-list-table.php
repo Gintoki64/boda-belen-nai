@@ -33,7 +33,7 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 			'num_acompanantes' => 'Acompañantes',
 			'alergias'         => 'Alergias / menú especial',
 			'menu_infantil'    => 'Menú infantil',
-			'bus'              => 'Bus',
+			'bus'              => 'Autobús',
 			'cancion'          => 'Canción',
 			'email_estado'     => 'Email',
 			'telefono'         => 'Teléfono',
@@ -95,9 +95,9 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 				<option value="no" <?php selected( $asiste_actual, 'no' ); ?>>No</option>
 			</select>
 			<select name="rsvp_bus">
-				<option value="">Bus: todos</option>
-				<option value="si" <?php selected( $bus_actual, 'si' ); ?>>Necesita bus</option>
-				<option value="no" <?php selected( $bus_actual, 'no' ); ?>>Sin bus</option>
+				<option value="">Autobús: todos</option>
+				<option value="si" <?php selected( $bus_actual, 'si' ); ?>>Necesita autobús</option>
+				<option value="no" <?php selected( $bus_actual, 'no' ); ?>>Sin autobús</option>
 			</select>
 			<?php submit_button( 'Filtrar', '', 'filtrar', false ); ?>
 		</div>

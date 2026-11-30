@@ -20,7 +20,7 @@ $acompanantes = rsvp_boda_decodificar_acompanantes( $respuesta['acompanantes'] )
 		<tr><td><strong>Acompañantes</strong></td><td><?php echo esc_html( $respuesta['num_acompanantes'] . ( $acompanantes ? ': ' . rsvp_boda_acompanantes_texto( $acompanantes ) : '' ) ); ?></td></tr>
 		<tr><td><strong>Alergias</strong></td><td><?php echo esc_html( $respuesta['alergias'] ?: '—' ); ?></td></tr>
 		<tr><td><strong>Menú infantil</strong></td><td><?php echo esc_html( rsvp_boda_menu_infantil_texto( $respuesta ) ); ?></td></tr>
-		<tr><td><strong>Bus</strong></td><td><?php echo 'si' === $respuesta['necesita_bus'] ? 'Sí (' . esc_html( $respuesta['parada_bus'] ?: 'sin parada' ) . ')' : 'No'; ?></td></tr>
+		<tr><td><strong>Autobús</strong></td><td><?php echo 'si' === $respuesta['necesita_bus'] ? 'Sí (' . esc_html( $respuesta['parada_bus'] ?: 'sin parada' ) . ')' : 'No'; ?></td></tr>
 		<tr><td><strong>Canción</strong></td><td><?php echo esc_html( $respuesta['cancion'] ?: '—' ); ?></td></tr>
 		<tr><td><strong>Teléfono</strong></td><td><?php echo esc_html( $respuesta['telefono'] ); ?></td></tr>
 		<tr><td><strong>Email</strong></td><td><?php echo esc_html( $respuesta['email'] ?: '—' ); ?></td></tr>

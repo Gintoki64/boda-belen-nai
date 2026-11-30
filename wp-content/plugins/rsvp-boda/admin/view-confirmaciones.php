@@ -46,7 +46,7 @@ $url_export = wp_nonce_url( admin_url( 'admin-post.php?action=rsvp_boda_export' 
 
 	<?php if ( ! empty( $contadores['bus_por_parada'] ) ) : ?>
 		<p class="rsvp-boda-bus-resumen">
-			<strong>Plazas de bus por parada:</strong>
+			<strong>Plazas de autobús por parada:</strong>
 			<?php
 			$partes = array();
 			foreach ( $contadores['bus_por_parada'] as $fila ) {

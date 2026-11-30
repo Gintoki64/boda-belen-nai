@@ -1,6 +1,6 @@
 <?php
 /**
- * 4. Bus / transporte: horarios y paradas.
+ * 4. Autobús / transporte: horarios y paradas.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,7 +22,7 @@ foreach ( preg_split( '/\r\n|\r|\n/', (string) rsvp_boda_get_option( 'bus_parada
 ?>
 <section id="transporte" class="boda-seccion boda-seccion--transporte">
 	<div class="boda-seccion__contenido">
-		<h2 class="boda-seccion__titulo">Bus</h2>
+		<h2 class="boda-seccion__titulo">Autobús</h2>
 
 		<?php if ( rsvp_boda_get_option( 'bus_horario' ) ) : ?>
 			<p><?php echo nl2br( esc_html( rsvp_boda_get_option( 'bus_horario' ) ) ); ?></p>

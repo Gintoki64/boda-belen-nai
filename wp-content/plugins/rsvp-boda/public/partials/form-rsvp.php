@@ -77,7 +77,7 @@ $email_valor     = $respuesta_previa['email'] ?? '';
 
 		<?php if ( '1' === rsvp_boda_get_option( 'bus_activado', '0' ) ) : ?>
 			<fieldset class="rsvp-boda-campo">
-				<legend>¿Necesitas el bus?</legend>
+				<legend>¿Necesitas el autobús?</legend>
 				<label><input type="radio" name="necesita_bus" value="si" <?php checked( 'si', $bus_valor ); ?> /> Sí</label>
 				<label><input type="radio" name="necesita_bus" value="no" <?php checked( 'no', $bus_valor ); ?> /> No</label>
 			</fieldset>
