@@ -12,6 +12,20 @@ define( 'BODA_THEME_VERSION', '1.0.0' );
 define( 'BODA_THEME_DIR', get_stylesheet_directory() );
 define( 'BODA_THEME_URL', get_stylesheet_directory_uri() );
 
+/**
+ * Título de la pestaña del navegador: los nombres y la fecha (el nombre del sitio en WordPress es
+ * "bodabelennai", que no dice nada). Solo en la portada; wp-admin y el resto siguen igual.
+ */
+add_filter( 'pre_get_document_title', 'boda_theme_titulo_pestana' );
+function boda_theme_titulo_pestana( string $titulo ): string {
+	if ( ! ( is_front_page() || is_page( 'boda' ) ) || ! function_exists( 'rsvp_boda_get_option' ) ) {
+		return $titulo;
+	}
+	$nombres = trim( rsvp_boda_get_option( 'nombre_1' ) . ' & ' . rsvp_boda_get_option( 'nombre_2' ), ' &' );
+	$fecha   = rsvp_boda_get_option( 'fecha_boda' );
+	return $nombres . ( $fecha ? ' · ' . boda_theme_fecha_legible( $fecha ) : '' );
+}
+
 add_action( 'after_setup_theme', 'boda_theme_supports' );
 function boda_theme_supports(): void {
 	add_theme_support( 'title-tag' );

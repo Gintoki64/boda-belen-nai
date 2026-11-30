@@ -62,18 +62,22 @@ $email_valor     = $respuesta_previa['email'] ?? '';
 			<label><input type="radio" name="asiste" value="no" <?php checked( 'no', $asiste_valor ); ?> /> No podré ir</label>
 		</fieldset>
 
+		<?php // Lo tuyo primero y después lo de cada acompañante, para que no se mezclen. ?>
+		<div data-solo-si-asiste <?php echo 'no' === $asiste_valor ? 'hidden' : ''; ?>>
+		<p class="rsvp-boda-campo">
+			<label for="rsvp-alergias">Tus alergias, intolerancias o menú especial <span class="rsvp-boda-opcional">(si tienes)</span></label>
+			<textarea id="rsvp-alergias" name="alergias" rows="2"><?php echo esc_textarea( $alergias_valor ); ?></textarea>
+		</p>
+		</div>
+
 		<div id="rsvp-boda-bloque-acompanantes" class="rsvp-boda-campo" hidden>
-			<label for="rsvp-num-acompanantes">Número de acompañantes</label>
+			<label for="rsvp-num-acompanantes">¿Cuántas personas vienen contigo?</label>
 			<select id="rsvp-num-acompanantes"></select>
 			<div id="rsvp-boda-nombres-acompanantes"></div>
 		</div>
 
 		<?php // Solo para quien viene: con "No podré ir" se oculta (y el servidor no guarda nada de esto). ?>
-		<div id="rsvp-boda-bloque-asistencia" <?php echo 'no' === $asiste_valor ? 'hidden' : ''; ?>>
-		<p class="rsvp-boda-campo">
-			<label for="rsvp-alergias">Tus alergias, intolerancias o menú especial</label>
-			<textarea id="rsvp-alergias" name="alergias" rows="3"><?php echo esc_textarea( $alergias_valor ); ?></textarea>
-		</p>
+		<div id="rsvp-boda-bloque-asistencia" data-solo-si-asiste <?php echo 'no' === $asiste_valor ? 'hidden' : ''; ?>>
 
 		<?php if ( '1' === rsvp_boda_get_option( 'bus_activado', '0' ) ) : ?>
 			<fieldset class="rsvp-boda-campo">

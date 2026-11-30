@@ -15,7 +15,7 @@
 		const radiosBus           = form.querySelectorAll( 'input[name="necesita_bus"]' );
 		const bloqueParada        = document.getElementById( 'rsvp-boda-bloque-parada' );
 		const mensajes            = document.getElementById( 'rsvp-boda-mensajes' );
-		const bloqueAsistencia    = document.getElementById( 'rsvp-boda-bloque-asistencia' );
+		const bloquesAsistencia   = form.querySelectorAll( '[data-solo-si-asiste]' );
 		const campoTelefono       = document.getElementById( 'rsvp-telefono' );
 		const marcaObligatorio    = document.getElementById( 'rsvp-telefono-obligatorio' );
 		const marcaOpcional       = document.getElementById( 'rsvp-telefono-opcional' );
@@ -128,9 +128,13 @@
 				const datos = datosAcompanantes[ i ] || { nombre: '', relacion: '', alergias: '', infantil: false };
 				const bloque = document.createElement( 'div' );
 				bloque.className = 'rsvp-boda-acompanante';
-				bloque.appendChild( crearCampo( 'rsvp-acompanante-' + i, 'acompanantes[]', 'Nombre del acompañante ' + ( i + 1 ), datos.nombre, true, 191 ) );
+				const titulo = document.createElement( 'p' );
+				titulo.className = 'rsvp-boda-acompanante__titulo';
+				titulo.textContent = cantidad > 1 ? 'Tu acompañante ' + ( i + 1 ) : 'Tu acompañante';
+				bloque.appendChild( titulo );
+				bloque.appendChild( crearCampo( 'rsvp-acompanante-' + i, 'acompanantes[]', 'Nombre y apellidos', datos.nombre, true, 191 ) );
 				bloque.appendChild( crearSelectRelacion( i, datos.relacion ) );
-				bloque.appendChild( crearCampo( 'rsvp-acompanante-alergias-' + i, 'acompanantes_alergias[]', 'Sus alergias o intolerancias (si tiene)', datos.alergias, false, 500 ) );
+				bloque.appendChild( crearCampo( 'rsvp-acompanante-alergias-' + i, 'acompanantes_alergias[]', 'Sus alergias, intolerancias o menú especial (si tiene)', datos.alergias, false, 500 ) );
 				bloque.appendChild( crearCasillaInfantil( i, datos.infantil ) );
 				contenedorNombres.appendChild( bloque );
 			}
@@ -172,9 +176,9 @@
 		// teléfono pasa a opcional. Lo escrito no se borra, por si se vuelve a "Sí".
 		function actualizarCamposSegunAsistencia() {
 			const asisteNo = form.querySelector( 'input[name="asiste"]:checked' )?.value === 'no';
-			if ( bloqueAsistencia ) {
-				bloqueAsistencia.hidden = asisteNo;
-			}
+			bloquesAsistencia.forEach( function ( bloque ) {
+				bloque.hidden = asisteNo;
+			} );
 			if ( campoTelefono ) {
 				campoTelefono.required = ! asisteNo;
 			}

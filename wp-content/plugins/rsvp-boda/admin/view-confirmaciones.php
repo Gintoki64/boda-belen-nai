@@ -80,6 +80,42 @@ $url_export = wp_nonce_url( admin_url( 'admin-post.php?action=rsvp_boda_export' 
 		</details>
 	<?php endif; ?>
 
+	<?php
+	// Una línea por persona que viene (titular o +1) con alergias o menú infantil, para el catering.
+	$lineas_alergias = array();
+	foreach ( $resumen['por_respuesta'] as $personas_respuesta ) {
+		foreach ( $personas_respuesta as $persona ) {
+			$alergia = trim( (string) $persona['alergias'] );
+			if ( '' === $alergia && ! $persona['menu_infantil'] ) {
+				continue;
+			}
+			$partes = array();
+			if ( '' !== $alergia ) {
+				$partes[] = $alergia;
+			}
+			if ( $persona['menu_infantil'] ) {
+				$partes[] = 'menú infantil';
+			}
+			$quien = $persona['nombre'];
+			if ( 'acompanante' === $persona['tipo'] ) {
+				$quien .= ' (+1 de ' . $persona['de'] . ')';
+			}
+			$lineas_alergias[] = $quien . ': ' . implode( '; ', $partes ) . ' — ' . ( '' !== $persona['mesa'] ? $persona['mesa'] : 'sin mesa' );
+		}
+	}
+	?>
+	<?php if ( $lineas_alergias ) : ?>
+		<details class="rsvp-boda-canciones">
+			<summary><strong>Alergias y menús especiales por persona (<?php echo count( $lineas_alergias ); ?>)</strong> — lista para pasar al catering</summary>
+			<textarea readonly rows="8" class="large-text" id="rsvp-boda-lista-alergias"><?php
+			foreach ( $lineas_alergias as $linea ) {
+				echo esc_textarea( $linea ) . "\n";
+			}
+			?></textarea>
+			<button type="button" class="button rsvp-boda-copiar" data-copiar="rsvp-boda-lista-alergias">Copiar lista</button>
+		</details>
+	<?php endif; ?>
+
 	<form method="get">
 		<input type="hidden" name="page" value="rsvp-boda-confirmaciones" />
 		<?php

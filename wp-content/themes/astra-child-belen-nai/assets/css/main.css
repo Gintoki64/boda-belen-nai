@@ -798,6 +798,19 @@ img {
 	margin-bottom: 0.6em;
 }
 
+.rsvp-boda-acompanante__titulo {
+	margin: 0 0 0.4em;
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--boda-granate);
+}
+
+.rsvp-boda-opcional {
+	font-size: 0.85em;
+	color: var(--boda-color-texto-suave);
+}
+
 /* Pantalla de "¡Confirmación enviada!" que sustituye al formulario tras un envío correcto. */
 .rsvp-boda-enviada {
 	text-align: center;

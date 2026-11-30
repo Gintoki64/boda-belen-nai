@@ -546,3 +546,12 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
     mesa que su titular (o el titular aún sin mesa). La impresión también lo pone.
   - Plazas de autobús por parada = titular + sus +1, solo de quien viene (antes contaba respuestas, incluidas
     las de "No").
+- **Alergias por persona** (Confirmaciones, desplegable "Alergias y menús especiales por persona", con
+  "Copiar lista" para el catering): una línea por persona que viene (titular o "+1 de X") con alergia y/o
+  menú infantil y su mesa. Sale de `resumen_confirmadas()`. Revisado: Confirmaciones, Mesas y CSV coinciden.
+- **Repaso del formulario** (subido y verificado): "Tus alergias… (si tienes)" va justo después de "¿Asistes?"
+  y antes de los acompañantes (antes salía debajo de ellos y se confundía con las del +1). Los bloques que se
+  ocultan con "No podré ir" llevan `data-solo-si-asiste` (ya no es un solo id). "Número de acompañantes" →
+  "¿Cuántas personas vienen contigo?"; cada +1 con título "Tu acompañante (N)" y "Nombre y apellidos".
+- **Título de la pestaña**: `boda_theme_titulo_pestana()` (filtro `pre_get_document_title`, solo portada) →
+  "Belén & Joaquín · 13 de febrero de 2027" (antes "bodabelennai").
