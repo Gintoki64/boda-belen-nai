@@ -555,3 +555,5 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   "¿Cuántas personas vienen contigo?"; cada +1 con título "Tu acompañante (N)" y "Nombre y apellidos".
 - **Título de la pestaña**: `boda_theme_titulo_pestana()` (filtro `pre_get_document_title`, solo portada) →
   "Belén & Joaquín · 13 de febrero de 2027" (antes "bodabelennai").
+- (Mismo día) Quitada del texto de alojamiento la frase "Todos tenían habitaciones libres en Booking… pero
+  mejor reservad con tiempo." a petición del usuario. La intro acaba en "…celebración en Lucena del Puerto."
