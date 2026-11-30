@@ -477,8 +477,8 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   calle (no se encontró dirección exacta); los mapas embebidos buscan por nombre y marcan bien
   "Parroquia San Vicente Mártir" y "Convento De La Luz". Ojo: al lado está la "Hacienda de la Luz",
   otro sitio distinto.
-- **"Joaquín" ⇄ "Nai" en la portada (PRUEBA, 2026-11-08, subida y verificada en Chrome; el usuario decide
-  si se queda)**: en `section-portada.php` el `nombre_2` va dentro de un `<button data-cambio-nombre>`
+- **"Joaquín" ⇄ "Nai" en la portada (2026-11-08; el 2026-11-30 el usuario dijo que se queda,
+  es definitivo)**: en `section-portada.php` el `nombre_2` va dentro de un `<button data-cambio-nombre>`
   con los dos nombres apilados (apodo fijo `$apodo_2 = 'Nai'`). Al pulsar (JS en `nav-anchors.js`):
   el que sale se desvanece con desenfoque, destello dorado radial (`::after`, `boda-destello`), el que
   entra se "escribe" con `clip-path` de izquierda a derecha y el ancho del botón transiciona para
@@ -505,3 +505,9 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
 ### Formulario con "No podré ir" — 2026-11-08
 - Con asiste = no: se ocultan alergias, bus y canción (`#rsvp-boda-bloque-asistencia`) y el teléfono pasa a opcional (JS + `required` en la plantilla según la respuesta previa). En el servidor el teléfono solo es obligatorio si no es "no", y para "no" se guardan alergias y canción vacías y bus = no.
 - Paradas: "Jardines de Murillo;Ubicación exacta y hora por confirmar" (ajuste `bus_paradas`).
+
+## Cambios del 2026-11-30
+- Joaquín ⇄ Nai en la portada: confirmado, se queda.
+- Ajuste `regalo_texto` (wp-admin, verificado en la web) en tres líneas: "Vuestra presencia será nuestro
+  mejor regalo, / pero si queréis ayudarnos a iniciar este nuevo capítulo de nuestras vidas, / podéis
+  hacerlo en el siguiente número de cuenta:" (los saltos de línea se respetan con `nl2br`).
