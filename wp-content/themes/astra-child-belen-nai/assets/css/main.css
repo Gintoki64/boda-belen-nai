@@ -712,6 +712,17 @@ img {
 
 /* ---------- Transporte ---------- */
 
+/* "Ida" / "Vuelta": misma etiqueta pequeña que "Ceremonia" / "Celebración". */
+.boda-transporte__tramo {
+	font-family: var(--boda-fuente-cuerpo);
+	font-size: 0.78rem;
+	font-weight: 400;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--boda-granate);
+	margin: 1.6em 0 0.2em;
+}
+
 .boda-transporte__paradas {
 	list-style: none;
 	padding: 0;

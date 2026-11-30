@@ -31,6 +31,7 @@ require_once RSVP_BODA_PLUGIN_DIR . 'includes/class-rsvp-boda-mesas.php';
 require_once RSVP_BODA_PLUGIN_DIR . 'includes/class-rsvp-boda-menu.php';
 require_once RSVP_BODA_PLUGIN_DIR . 'admin/class-rsvp-boda-list-table.php';
 require_once RSVP_BODA_PLUGIN_DIR . 'admin/class-rsvp-boda-admin.php';
+require_once RSVP_BODA_PLUGIN_DIR . 'admin/class-rsvp-boda-manual.php';
 require_once RSVP_BODA_PLUGIN_DIR . 'public/class-rsvp-boda-shortcode-form.php';
 
 register_activation_hook( RSVP_BODA_PLUGIN_FILE, array( 'RSVP_Boda_Activator', 'activar' ) );
@@ -52,5 +53,6 @@ function rsvp_boda_cargar_modulos(): void {
 	new RSVP_Boda_Mesas();
 	new RSVP_Boda_Menu();
 	new RSVP_Boda_Admin();
+	new RSVP_Boda_Manual();
 	new RSVP_Boda_Shortcode_Form();
 }

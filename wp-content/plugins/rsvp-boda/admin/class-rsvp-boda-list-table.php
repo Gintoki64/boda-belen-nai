@@ -120,6 +120,10 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 			? ' <span class="rsvp-boda-badge rsvp-boda-badge--aviso" title="Hay más de una respuesta con este mismo nombre normalizado">posible duplicado</span>'
 			: '';
 
+		if ( RSVP_Boda_Manual::es_a_mano( $item ) ) {
+			$resaltado .= ' <span class="rsvp-boda-badge" title="Apuntada por vosotros desde Añadir confirmación, no por la web">a mano</span>';
+		}
+
 		return '<strong>' . esc_html( $item['nombre_completo'] ) . '</strong>' . $resaltado
 			. $this->etiqueta_mesa( $this->personas_por_respuesta[ (int) $item['id'] ][0] ?? null );
 	}
@@ -227,8 +231,17 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 			'rsvp_boda_eliminar_respuesta_' . $item['id']
 		);
 
+		$url_editar = add_query_arg(
+			array(
+				'page' => RSVP_Boda_Manual::PAGINA,
+				'id'   => $item['id'],
+			),
+			admin_url( 'admin.php' )
+		);
+
 		return sprintf(
-			'<a href="%s" onclick="return confirm(\'¿Eliminar esta confirmación? No se puede deshacer.\');">Eliminar</a>',
+			'<a href="%s">Editar</a> &middot; <a href="%s" onclick="return confirm(\'¿Eliminar esta confirmación? No se puede deshacer.\');">Eliminar</a>',
+			esc_url( $url_editar ),
 			esc_url( $url_borrar )
 		);
 	}

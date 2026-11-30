@@ -566,3 +566,30 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
 - `bus_paradas`: "Villarrasa;Ubicación exacta y hora por confirmar" (igual que Jardines de Murillo). Las respuestas
   guardan solo el nombre de la parada, así que cambiar el texto tras el ";" no afecta a las ya enviadas.
 - Alojamiento, frase final: "Si necesitáis ayuda para encontrar sitio, escribidnos." (sin la "Y").
+- **Boda → Añadir confirmación** (subido; pantalla y "Editar" comprobados en producción, **guardado aún sin probar**):
+  `admin/class-rsvp-boda-manual.php` (`RSVP_Boda_Manual`, acción admin-post `rsvp_boda_guardar_manual`) +
+  `admin/view-anadir.php` (página `rsvp-boda-anadir`, con `&id=` edita). Para quien confirma por teléfono: crea
+  o corrige una fila normal de `wp_rsvp_boda`, así que cuenta en Confirmaciones, Mesas, alergias, autobús y CSV.
+  Sin correos. Las nuevas llevan `ip_hash = 'a-mano'` (badge "a mano" en Confirmaciones); al editar una de la
+  web no se cambia la marca. Sin límite de +1 (hasta 6) ni teléfono obligatorio: lo decide la pareja. Avisa si
+  ya hay otra respuesta con el mismo nombre normalizado.
+  - Confirmaciones: botón "Añadir confirmación por teléfono" arriba y "Editar · Eliminar" en cada fila.
+  - Mesas: "Añadir persona a mano" → "Añadir a alguien que no es invitado" con explicación (solo silla, no
+    cuenta en nada más). Invitados: "Añadir invitado suelto" explica que crea un enlace para que confirme él.
+- 2026-11-30 ~19:00: las respuestas de prueba antiguas (er pipipi, Francisco, Jesús) ya no están; hay dos de
+  amigos (una con +1) sentadas en "froko". No las tocó Claude.
+- **Autobús en "Ida" y "Vuelta"** (subido y verificado): ajuste nuevo `bus_vuelta` (textarea "Vuelta"); `bus_horario`
+  pasa a llamarse "Texto de introducción" (la broma) y `bus_paradas` "Ida: paradas". La sección pinta intro → "IDA" +
+  paradas → "VUELTA" + texto (etiquetas `.boda-transporte__tramo`, mismo estilo que Ceremonia/Celebración). Motivo:
+  con solo el párrafo de la vuelta arriba, los invitados preguntaban si había ida. Vuelta: "Habrá dos autobuses de
+  vuelta, que os llevarán a Villarrasa y a Sevilla: uno a las 21:00 y otro a las 00:00 (medianoche), cuando acabe la
+  barra libre."
+- Lista de invitados en **Google Sheets** ("Invitados boda Belén & Nai", Drive del novio, compartida como editora
+  con Belén, privada). Es la buena; `invitados_final2_bonito.xlsx` (ignorado por git) queda de copia.
+- **Correos a spam (2026-11-30) → resuelto dejando Brevo**: en el DNS ya no estaban los registros de Brevo (`brevo-code`,
+  `brevo1/brevo2._domainkey`) y no se encontró con qué correo se registró la cuenta de Brevo (no es el Gmail del novio).
+  **La web ahora manda por el buzón de Hostinger**: SMTP `smtp.hostinger.com`, puerto 465, usuario `boda@bodabelennai.es`,
+  clave = **contraseña de aplicación "Web boda"** (hPanel → Emails → buzón → Contraseñas de aplicación; el buzón tiene 2FA).
+  Correo de prueba recibido en Gmail con SPF, DKIM (`hostingermail-a`) y DMARC en pass. Si se borra esa contraseña de
+  aplicación, la web deja de mandar correos. El plan de correo es "Starter Business Email Free Trial", **caduca 2027-10-08**.
+  Al dar de baja: borrar la contraseña de aplicación "Web boda"; Brevo y sus DNS ya no hacen falta.

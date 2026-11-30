@@ -25,6 +25,7 @@ $url_export = wp_nonce_url( admin_url( 'admin-post.php?action=rsvp_boda_export' 
 ?>
 <div class="wrap rsvp-boda-wrap">
 	<h1 class="wp-heading-inline">Confirmaciones</h1>
+	<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . RSVP_Boda_Manual::PAGINA ) ); ?>" class="page-title-action">Añadir confirmación por teléfono</a>
 	<a href="<?php echo esc_url( $url_export ); ?>" class="page-title-action">Exportar a CSV</a>
 	<hr class="wp-header-end">
 

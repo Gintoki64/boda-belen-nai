@@ -61,6 +61,10 @@ function rsvp_boda_url_invitado( string $slug, string $url_base ): string {
 	</form>
 
 	<h2>Añadir invitado suelto</h2>
+	<p class="description">
+		Crea un enlace personal para mandárselo y que confirme él/ella desde el móvil. Si os confirma por teléfono y no
+		va a usar la web, no hace falta: id a <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . RSVP_Boda_Manual::PAGINA ) ); ?>">Boda → Añadir confirmación</a>.
+	</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="rsvp_boda_guardar_invitado" />
 		<?php wp_nonce_field( 'rsvp_boda_guardar_invitado' ); ?>

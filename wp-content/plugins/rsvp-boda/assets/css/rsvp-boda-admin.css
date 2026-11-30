@@ -967,3 +967,36 @@ a.rsvp-boda-contador--enlace:hover,
 a.rsvp-boda-contador--enlace:focus {
 	border-color: #2271b1;
 }
+
+/* Boda → Añadir confirmación */
+.rsvp-boda-manual__ayuda {
+	max-width: 760px;
+	background: #fff;
+	border-left: 4px solid #752a22;
+	padding: 4px 16px;
+	margin: 12px 0 8px;
+}
+
+.rsvp-boda-manual h2 {
+	margin-top: 1.6em;
+}
+
+.rsvp-boda-manual__acomp {
+	max-width: 520px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-left: 3px solid #d9b8b3;
+	border-radius: 4px;
+	padding: 4px 16px 8px;
+	margin: 0 0 12px;
+}
+
+.rsvp-boda-manual__acomp legend {
+	padding: 0 6px;
+	font-weight: 600;
+}
+
+.rsvp-boda-manual__acomp[hidden],
+.rsvp-boda-manual [data-manual-solo-si][hidden] {
+	display: none;
+}

@@ -1,6 +1,6 @@
 <?php
 /**
- * 4. Autobús / transporte: horarios y paradas.
+ * 4. Autobús: texto de introducción, ida (paradas) y vuelta, separadas para que se vea que hay las dos.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,6 +29,7 @@ foreach ( preg_split( '/\r\n|\r|\n/', (string) rsvp_boda_get_option( 'bus_parada
 		<?php endif; ?>
 
 		<?php if ( $paradas ) : ?>
+			<h3 class="boda-transporte__tramo">Ida</h3>
 			<ul class="boda-transporte__paradas">
 				<?php foreach ( $paradas as $parada ) : ?>
 					<li>
@@ -39,6 +40,11 @@ foreach ( preg_split( '/\r\n|\r|\n/', (string) rsvp_boda_get_option( 'bus_parada
 					</li>
 				<?php endforeach; ?>
 			</ul>
+		<?php endif; ?>
+
+		<?php if ( rsvp_boda_get_option( 'bus_vuelta' ) ) : ?>
+			<h3 class="boda-transporte__tramo">Vuelta</h3>
+			<p><?php echo nl2br( esc_html( rsvp_boda_get_option( 'bus_vuelta' ) ) ); ?></p>
 		<?php endif; ?>
 	</div>
 </section>

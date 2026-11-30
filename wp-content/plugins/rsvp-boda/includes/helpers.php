@@ -48,6 +48,7 @@ function rsvp_boda_ajustes_por_defecto(): array {
 		'bus_activado'                   => '0',
 		'bus_horario'                    => '',
 		'bus_paradas'                    => '',
+		'bus_vuelta'                     => '',
 		'alojamiento_html'               => '',
 		'vestimenta_html'                => '',
 		'regalo_mostrar'                 => '0',

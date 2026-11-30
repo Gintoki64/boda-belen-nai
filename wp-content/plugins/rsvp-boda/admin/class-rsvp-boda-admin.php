@@ -29,6 +29,7 @@ class RSVP_Boda_Admin {
 		);
 
 		add_submenu_page( 'rsvp-boda-confirmaciones', 'Confirmaciones', 'Confirmaciones', 'manage_options', 'rsvp-boda-confirmaciones', array( $this, 'vista_confirmaciones' ) );
+		add_submenu_page( 'rsvp-boda-confirmaciones', 'Añadir confirmación', 'Añadir confirmación', 'manage_options', RSVP_Boda_Manual::PAGINA, array( $this, 'vista_anadir' ) );
 		add_submenu_page( 'rsvp-boda-confirmaciones', 'Ajustes generales', 'Ajustes generales', 'manage_options', 'rsvp-boda-ajustes', array( $this, 'vista_ajustes' ) );
 		add_submenu_page( 'rsvp-boda-confirmaciones', 'Invitados y enlaces', 'Invitados y enlaces', 'manage_options', 'rsvp-boda-invitados', array( $this, 'vista_invitados' ) );
 		add_submenu_page( 'rsvp-boda-confirmaciones', 'Mesas', 'Mesas', 'manage_options', 'rsvp-boda-mesas', array( $this, 'vista_mesas' ) );
@@ -37,6 +38,10 @@ class RSVP_Boda_Admin {
 
 	public function vista_confirmaciones(): void {
 		require_once RSVP_BODA_PLUGIN_DIR . 'admin/view-confirmaciones.php';
+	}
+
+	public function vista_anadir(): void {
+		require_once RSVP_BODA_PLUGIN_DIR . 'admin/view-anadir.php';
 	}
 
 	public function vista_ajustes(): void {

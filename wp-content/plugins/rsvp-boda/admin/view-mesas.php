@@ -68,7 +68,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<ul class="rsvp-boda-mesas-lista rsvp-boda-mesas-destino" id="rsvp-boda-mesas-lista-libres" data-mesa=""></ul>
 
 			<details class="rsvp-boda-mesas-manual">
-				<summary>Añadir persona a mano</summary>
+				<summary>Añadir a alguien que no es invitado</summary>
+				<p class="description">
+					Solo para sentar a quien no confirma (fotógrafo, DJ, niñera…): ocupa silla pero no cuenta en
+					Confirmaciones, ni en alergias, ni en el autobús. Para un invitado que os confirma por teléfono,
+					usad <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . RSVP_Boda_Manual::PAGINA ) ); ?>">Boda → Añadir confirmación</a>
+					y aparecerá aquí solo.
+				</p>
 				<p>
 					<label for="rsvp-boda-mesas-manual-nombre">Nombre</label><br>
 					<input type="text" id="rsvp-boda-mesas-manual-nombre" class="widefat" maxlength="<?php echo esc_attr( (string) RSVP_Boda_Mesas::MAX_LARGO_NOMBRE ); ?>" />
