@@ -15,6 +15,9 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 
 	private array $ids_duplicados = array();
 
+	/** Personas confirmadas por respuesta, con su mesa (RSVP_Boda_Mesas::resumen_confirmadas()). */
+	private array $personas_por_respuesta = array();
+
 	public function __construct() {
 		parent::__construct(
 			array(
@@ -117,7 +120,19 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 			? ' <span class="rsvp-boda-badge rsvp-boda-badge--aviso" title="Hay más de una respuesta con este mismo nombre normalizado">posible duplicado</span>'
 			: '';
 
-		return '<strong>' . esc_html( $item['nombre_completo'] ) . '</strong>' . $resaltado;
+		return '<strong>' . esc_html( $item['nombre_completo'] ) . '</strong>' . $resaltado
+			. $this->etiqueta_mesa( $this->personas_por_respuesta[ (int) $item['id'] ][0] ?? null );
+	}
+
+	/**
+	 * "Mesa: Mesa 3" / "Sin mesa" debajo de cada persona que viene (nada si no viene).
+	 */
+	private function etiqueta_mesa( ?array $persona ): string {
+		if ( ! $persona ) {
+			return '';
+		}
+		$texto = '' !== $persona['mesa'] ? 'Mesa: ' . $persona['mesa'] : 'Sin mesa';
+		return '<br><span class="rsvp-boda-mesa-etiqueta">' . esc_html( $texto ) . '</span>';
 	}
 
 	public function column_asiste( array $item ): string {
@@ -135,9 +150,11 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 			return '&mdash;';
 		}
 
-		$lineas = array();
-		foreach ( rsvp_boda_decodificar_acompanantes( $item['acompanantes'] ) as $acompanante ) {
-			$linea = esc_html( $acompanante['nombre'] );
+		$lineas   = array();
+		$sentados = $this->personas_por_respuesta[ (int) $item['id'] ] ?? array();
+		foreach ( array_values( rsvp_boda_decodificar_acompanantes( $item['acompanantes'] ) ) as $n => $acompanante ) {
+			$linea = '<span class="rsvp-boda-acompanante-mas-uno" title="' . esc_attr( 'Acompañante de ' . $item['nombre_completo'] ) . '">+1</span>'
+				. esc_html( '' !== $acompanante['nombre'] ? $acompanante['nombre'] : 'Acompañante ' . ( $n + 1 ) );
 			$relacion = rsvp_boda_relacion_texto( $acompanante['relacion'] );
 			if ( '' !== $relacion ) {
 				$linea .= ' <span class="rsvp-boda-acompanante-relacion">(' . esc_html( mb_strtolower( $relacion ) ) . ')</span>';
@@ -148,6 +165,7 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 			if ( '' !== $acompanante['alergias'] ) {
 				$linea .= ' <span class="rsvp-boda-acompanante-alergias">&mdash; ' . esc_html( $acompanante['alergias'] ) . '</span>';
 			}
+			$linea   .= $this->etiqueta_mesa( $sentados[ $n + 1 ] ?? null );
 			$lineas[] = $linea;
 		}
 
@@ -221,6 +239,8 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 		$tabla = rsvp_boda_tabla_respuestas();
 
 		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns() );
+
+		$this->personas_por_respuesta = RSVP_Boda_Mesas::resumen_confirmadas()['por_respuesta'];
 
 		$vista = sanitize_key( $_GET['vista'] ?? 'todos' );
 		if ( 'duplicados' === $vista ) {

@@ -532,3 +532,17 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   formulario, correo a la pareja, columna/filtros/resumen de Confirmaciones, CSV y etiquetas de Ajustes.
   Las claves (`bus_activado`, `necesita_bus`, `parada_bus`, `bus_paradas`…) no se tocan. Ojo: los
   textos de los ajustes (`bus_horario`, paradas) los escribe el usuario y no se cambiaron.
+- **Mesas ⇄ Confirmaciones cuadran siempre** (subido y verificado en producción, sin guardar cambios en Mesas):
+  - Claves de acompañante **por nombre**: `r{id}-a{8 hex de md5(nombre normalizado)}` (mismo nombre repetido
+    en una respuesta → `…-{posición}`; sin nombre → `r{id}-{posición}`). Antes eran por posición y, si un
+    invitado quitaba a su primer +1, el segundo heredaba su silla. Las claves antiguas se traducen solas al
+    leer (`clave_antigua` en `personas()` + `filtrar_asignaciones()`). Cambiar el nombre de un +1 le quita
+    la silla (vuelve a "Sin mesa"), a propósito: mejor eso que sentar a otra persona en silencio.
+  - `RSVP_Boda_Mesas::resumen_confirmadas()` (misma lista que Mesas, con la mesa de cada uno) alimenta en
+    Confirmaciones: "Personas que vienen" (N confirmaciones + M acompañantes), "Sin mesa todavía" (enlaza a
+    Mesas) y "Personas con alergias". Debajo de cada nombre y de cada +1 sale "Mesa: X" o "Sin mesa".
+  - +1 visible: en Confirmaciones etiqueta granate "+1" delante de cada acompañante; en Mesas insignia "+1",
+    "+1 de Ana (pareja)" en el acompañante, "Viene con: …" en el titular y aviso rojo si el +1 está en otra
+    mesa que su titular (o el titular aún sin mesa). La impresión también lo pone.
+  - Plazas de autobús por parada = titular + sus +1, solo de quien viene (antes contaba respuestas, incluidas
+    las de "No").

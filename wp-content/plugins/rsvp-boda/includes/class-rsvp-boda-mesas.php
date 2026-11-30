@@ -7,6 +7,10 @@
  * (titular + acompañantes de cada respuesta con asiste = 'si') más las añadidas a mano, y solo se
  * guarda qué persona va en qué mesa. Si una respuesta se borra o pierde acompañantes, su
  * asignación se descarta sola al leer.
+ *
+ * Claves de persona: titular `r{id}-0`; acompañante con nombre `r{id}-a{hash del nombre}` (así, si
+ * el invitado quita a un acompañante, los demás no heredan su silla); acompañante sin nombre
+ * `r{id}-{posición}`; a mano `m{id}`. Las claves antiguas por posición se traducen al leer.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -98,6 +102,7 @@ class RSVP_Boda_Mesas {
 
 			$personas[] = array(
 				'clave'         => 'r' . $id . '-0',
+				'respuesta'     => $id,
 				'nombre'        => $titular,
 				'tipo'          => 'titular',
 				'de'            => '',
@@ -107,19 +112,27 @@ class RSVP_Boda_Mesas {
 				'alergias'      => $alergias,
 			);
 
-			$total = max( count( $acompanantes ), (int) $fila['num_acompanantes'] );
+			$total         = max( count( $acompanantes ), (int) $fila['num_acompanantes'] );
+			$indice_titular = count( $personas ) - 1;
+			$usadas        = array();
+			$nombres_mas_uno = array();
 
 			for ( $n = 1; $n <= $total; $n++ ) {
-				$nombre = $acompanantes[ $n - 1 ]['nombre'] ?? '';
+				$nombre = trim( (string) ( $acompanantes[ $n - 1 ]['nombre'] ?? '' ) );
+				$clave  = self::clave_acompanante( $id, $nombre, $n, $usadas );
 				if ( '' === $nombre ) {
 					$nombre = 'Acompañante ' . $n;
 				}
+				$nombres_mas_uno[] = $nombre;
 				// Alergias y menú infantil de cada acompañante (vacíos en respuestas antiguas).
 				$personas[] = array(
-					'clave'         => 'r' . $id . '-' . $n,
+					'clave'         => $clave,
+					'clave_antigua' => 'r' . $id . '-' . $n,
+					'respuesta'     => $id,
 					'nombre'        => $nombre,
 					'tipo'          => 'acompanante',
 					'de'            => $titular,
+					'de_clave'      => 'r' . $id . '-0',
 					'relacion'      => mb_strtolower( rsvp_boda_relacion_texto( $acompanantes[ $n - 1 ]['relacion'] ?? '' ) ),
 					'grupo'         => $grupo,
 					'nota'          => '',
@@ -127,6 +140,9 @@ class RSVP_Boda_Mesas {
 					'alergias'      => $acompanantes[ $n - 1 ]['alergias'] ?? '',
 				);
 			}
+
+			// El titular sabe a quién trae, para pintarlo en su tarjeta ("con su +1: …").
+			$personas[ $indice_titular ]['mas_uno'] = $nombres_mas_uno;
 		}
 
 		foreach ( $manuales as $manual ) {
@@ -146,19 +162,79 @@ class RSVP_Boda_Mesas {
 	}
 
 	/**
-	 * Quita las asignaciones a personas o mesas que no existen.
+	 * Clave estable de un acompañante: por su nombre (normalizado) dentro de su respuesta, para que
+	 * quitar o reordenar acompañantes no cambie a quién corresponde cada silla. Sin nombre, por
+	 * posición. Dos acompañantes con el mismo nombre en la misma respuesta se distinguen por posición.
+	 *
+	 * @param array $usadas Claves ya dadas en esta respuesta (se actualiza).
+	 */
+	private static function clave_acompanante( int $id, string $nombre, int $posicion, array &$usadas ): string {
+		if ( '' === $nombre ) {
+			$clave = 'r' . $id . '-' . $posicion;
+		} else {
+			$clave = 'r' . $id . '-a' . substr( md5( rsvp_boda_normalizar_nombre( $nombre ) ), 0, 8 );
+			if ( isset( $usadas[ $clave ] ) ) {
+				$clave .= '-' . $posicion;
+			}
+		}
+		$usadas[ $clave ] = true;
+		return $clave;
+	}
+
+	/**
+	 * Quita las asignaciones a personas o mesas que no existen. Las claves antiguas por posición
+	 * (`r{id}-{n}`) de acompañantes que hoy tienen clave por nombre se traducen a la nueva.
 	 */
 	public static function filtrar_asignaciones( array $asignaciones, array $personas, array $mesas ): array {
 		$claves_personas = array_flip( array_column( $personas, 'clave' ) );
 		$ids_mesas       = array_flip( array_column( $mesas, 'id' ) );
 
+		$traduccion = array();
+		foreach ( $personas as $persona ) {
+			if ( isset( $persona['clave_antigua'] ) && $persona['clave_antigua'] !== $persona['clave'] ) {
+				$traduccion[ $persona['clave_antigua'] ] = $persona['clave'];
+			}
+		}
+
 		$resultado = array();
 		foreach ( $asignaciones as $clave => $mesa_id ) {
+			$clave = (string) $clave;
+			if ( ! isset( $claves_personas[ $clave ] ) && isset( $traduccion[ $clave ] ) && ! isset( $asignaciones[ $traduccion[ $clave ] ] ) ) {
+				$clave = $traduccion[ $clave ];
+			}
 			if ( isset( $claves_personas[ $clave ], $ids_mesas[ $mesa_id ] ) ) {
 				$resultado[ $clave ] = $mesa_id;
 			}
 		}
 		return $resultado;
+	}
+
+	/**
+	 * Personas confirmadas agrupadas por respuesta (titular primero y luego sus +1, en el orden del
+	 * formulario), cada una con el nombre de su mesa ('' si no tiene). Es la misma lista que usa la
+	 * pantalla Mesas, para que Confirmaciones y Mesas cuenten siempre lo mismo.
+	 */
+	public static function resumen_confirmadas(): array {
+		$estado  = self::obtener();
+		$nombres = array_column( $estado['mesas'], 'nombre', 'id' );
+		$resumen = array(
+			'por_respuesta' => array(),
+			'personas'      => 0,
+			'sin_mesa'      => 0,
+			'con_alergias'  => 0,
+		);
+
+		foreach ( self::personas( array() ) as $persona ) {
+			$mesa_id         = $estado['asignaciones'][ $persona['clave'] ] ?? '';
+			$persona['mesa'] = $nombres[ $mesa_id ] ?? '';
+
+			$resumen['por_respuesta'][ $persona['respuesta'] ][] = $persona;
+			++$resumen['personas'];
+			$resumen['sin_mesa']     += '' === $persona['mesa'] ? 1 : 0;
+			$resumen['con_alergias'] += '' !== trim( (string) $persona['alergias'] ) ? 1 : 0;
+		}
+
+		return $resumen;
 	}
 
 	/**
@@ -218,7 +294,7 @@ class RSVP_Boda_Mesas {
 			foreach ( $asignaciones as $clave => $mesa_id ) {
 				$clave   = (string) $clave;
 				$mesa_id = is_scalar( $mesa_id ) ? self::sanear_id( $mesa_id ) : '';
-				if ( '' !== $mesa_id && preg_match( '/^(r\d+-\d+|m[a-z0-9_-]{1,40})$/', $clave ) ) {
+				if ( '' !== $mesa_id && preg_match( '/^(r\d+-(\d+|a[0-9a-f]{8}(-\d+)?)|m[a-z0-9_-]{1,40})$/', $clave ) ) {
 					$estado['asignaciones'][ $clave ] = $mesa_id;
 				}
 			}

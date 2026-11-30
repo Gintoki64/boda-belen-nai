@@ -97,6 +97,33 @@
 		return id && existeMesa( id ) ? id : '';
 	}
 
+	function nombreMesa( id ) {
+		for ( var i = 0; i < estado.mesas.length; i++ ) {
+			if ( estado.mesas[ i ].id === id ) {
+				return estado.mesas[ i ].nombre;
+			}
+		}
+		return '';
+	}
+
+	// "+1 de Ana López (pareja)".
+	function textoMasUno( persona ) {
+		return '+1 de ' + persona.de + ( persona.relacion ? ' (' + persona.relacion + ')' : '' );
+	}
+
+	// Aviso si un +1 y su titular no están en la misma mesa (solo cuando al menos uno está sentado).
+	function avisoSeparados( persona ) {
+		if ( 'acompanante' !== persona.tipo || ! persona.de_clave ) {
+			return '';
+		}
+		var suya = mesaDe( persona.clave );
+		var delTitular = mesaDe( persona.de_clave );
+		if ( ! suya || suya === delTitular ) {
+			return '';
+		}
+		return delTitular ? persona.de + ' está en ' + nombreMesa( delTitular ) : persona.de + ' aún no tiene mesa';
+	}
+
 	function marcarSucio() {
 		sucio = true;
 		cambios++;
@@ -132,6 +159,11 @@
 				.attr( 'title', persona.alergias )
 				.appendTo( $insignias );
 		}
+		if ( 'acompanante' === persona.tipo ) {
+			$( '<span class="rsvp-boda-mesas-insignia rsvp-boda-mesas-insignia--mas-uno">+1</span>' )
+				.attr( 'title', textoMasUno( persona ) )
+				.appendTo( $insignias );
+		}
 		if ( 'manual' === persona.tipo ) {
 			$( '<span class="rsvp-boda-mesas-insignia">A mano</span>' )
 				.attr( 'title', 'Añadida a mano, no ha confirmado por la web' )
@@ -143,7 +175,10 @@
 
 		var detalles = [];
 		if ( 'acompanante' === persona.tipo && persona.de ) {
-			detalles.push( ( persona.relacion || 'acompañante' ) + ' de ' + persona.de );
+			detalles.push( textoMasUno( persona ) );
+		}
+		if ( 'titular' === persona.tipo && persona.mas_uno && persona.mas_uno.length ) {
+			detalles.push( 'Viene con: ' + persona.mas_uno.join( ', ' ) );
 		}
 		if ( persona.grupo ) {
 			detalles.push( persona.grupo );
@@ -153,6 +188,11 @@
 		}
 		if ( detalles.length ) {
 			$( '<span class="rsvp-boda-mesas-persona__detalle"></span>' ).text( detalles.join( ' · ' ) ).appendTo( $li );
+		}
+
+		var aviso = avisoSeparados( persona );
+		if ( aviso ) {
+			$( '<span class="rsvp-boda-mesas-persona__aviso"></span>' ).text( '⚠ ' + aviso ).appendTo( $li );
 		}
 
 		if ( enLibres && 'manual' === persona.tipo ) {
@@ -540,7 +580,10 @@
 	function lineaImpresion( persona ) {
 		var extras = [];
 		if ( 'acompanante' === persona.tipo && persona.de ) {
-			extras.push( ( persona.relacion || 'acompañante' ) + ' de ' + persona.de );
+			extras.push( textoMasUno( persona ) );
+		}
+		if ( 'titular' === persona.tipo && persona.mas_uno && persona.mas_uno.length ) {
+			extras.push( 'con ' + persona.mas_uno.join( ', ' ) );
 		}
 		if ( persona.nota ) {
 			extras.push( persona.nota );

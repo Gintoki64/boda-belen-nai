@@ -131,7 +131,8 @@ class RSVP_Boda_DB {
 				"SELECT COUNT(*) FROM {$invitados} i LEFT JOIN {$tabla} r ON r.guest_slug = i.slug WHERE r.id IS NULL"
 			),
 			'bus_por_parada' => $wpdb->get_results(
-				"SELECT parada_bus, COUNT(*) as total FROM {$tabla} WHERE necesita_bus = 'si' AND parada_bus IS NOT NULL AND parada_bus != '' GROUP BY parada_bus",
+				// Plazas = personas: el titular y sus +1, y solo de quien viene.
+				"SELECT parada_bus, SUM( 1 + num_acompanantes ) as total FROM {$tabla} WHERE asiste = 'si' AND necesita_bus = 'si' AND parada_bus IS NOT NULL AND parada_bus != '' GROUP BY parada_bus",
 				ARRAY_A
 			),
 		);

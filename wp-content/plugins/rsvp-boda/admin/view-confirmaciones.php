@@ -8,6 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $contadores = RSVP_Boda_DB::obtener_contadores();
+// Personas (titulares + sus +1) sacadas de la misma lista que la pantalla Mesas: así cuadran siempre.
+$resumen    = RSVP_Boda_Mesas::resumen_confirmadas();
+$num_mas_uno = $resumen['personas'] - $contadores['confirmados'];
 
 $tabla = new RSVP_Boda_List_Table();
 $tabla->prepare_items();
@@ -27,9 +30,17 @@ $url_export = wp_nonce_url( admin_url( 'admin-post.php?action=rsvp_boda_export' 
 
 	<div class="rsvp-boda-contadores">
 		<div class="rsvp-boda-contador">
-			<span class="rsvp-boda-contador__numero"><?php echo esc_html( $contadores['confirmados'] ); ?></span>
-			<span class="rsvp-boda-contador__etiqueta">Confirmados</span>
+			<span class="rsvp-boda-contador__numero"><?php echo esc_html( $resumen['personas'] ); ?></span>
+			<span class="rsvp-boda-contador__etiqueta">Personas que vienen</span>
+			<span class="rsvp-boda-contador__detalle">
+				<?php echo esc_html( $contadores['confirmados'] . ( 1 === $contadores['confirmados'] ? ' confirmación' : ' confirmaciones' ) . ' + ' . $num_mas_uno . ' acompañante' . ( 1 === $num_mas_uno ? '' : 's' ) ); ?>
+			</span>
 		</div>
+		<a class="rsvp-boda-contador rsvp-boda-contador--enlace" href="<?php echo esc_url( admin_url( 'admin.php?page=rsvp-boda-mesas' ) ); ?>">
+			<span class="rsvp-boda-contador__numero"><?php echo esc_html( $resumen['sin_mesa'] ); ?></span>
+			<span class="rsvp-boda-contador__etiqueta">Sin mesa todavía</span>
+			<span class="rsvp-boda-contador__detalle">Ir a Mesas &rarr;</span>
+		</a>
 		<div class="rsvp-boda-contador">
 			<span class="rsvp-boda-contador__numero"><?php echo esc_html( $contadores['no_vienen'] ); ?></span>
 			<span class="rsvp-boda-contador__etiqueta">No vienen</span>
@@ -39,8 +50,8 @@ $url_export = wp_nonce_url( admin_url( 'admin-post.php?action=rsvp_boda_export' 
 			<span class="rsvp-boda-contador__etiqueta">Pendientes de responder</span>
 		</div>
 		<div class="rsvp-boda-contador">
-			<span class="rsvp-boda-contador__numero"><?php echo esc_html( $contadores['con_alergias'] ); ?></span>
-			<span class="rsvp-boda-contador__etiqueta">Con alergias/menú especial</span>
+			<span class="rsvp-boda-contador__numero"><?php echo esc_html( $resumen['con_alergias'] ); ?></span>
+			<span class="rsvp-boda-contador__etiqueta">Personas con alergias/menú especial</span>
 		</div>
 	</div>
 
