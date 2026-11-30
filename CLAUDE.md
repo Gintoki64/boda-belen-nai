@@ -563,3 +563,6 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
 - `alojamiento_html`: dos grupos, "Cerca de la celebración (Lucena del Puerto)" (8: Lucena, Bonares, Rociana,
   Moguer ×4, Trigueros) y "Cerca de la iglesia (Villarrasa)" (4). Ya no hay grupo "Moguer y Trigueros".
 - `bus_horario` corregido (vosotros en todo, puntuación y comillas «»), manteniendo la broma de la canción.
+- `bus_paradas`: "Villarrasa;Ubicación exacta y hora por confirmar" (igual que Jardines de Murillo). Las respuestas
+  guardan solo el nombre de la parada, así que cambiar el texto tras el ";" no afecta a las ya enviadas.
+- Alojamiento, frase final: "Si necesitáis ayuda para encontrar sitio, escribidnos." (sin la "Y").
