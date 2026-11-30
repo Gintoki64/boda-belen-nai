@@ -38,6 +38,7 @@ function rsvp_boda_ajustes_por_defecto(): array {
 		'lugar_ceremonia'                => '',
 		'direccion_ceremonia'            => '',
 		'mapa_ceremonia_url'             => '',
+		'hora_banquete'                  => '',
 		'lugar_banquete'                 => '',
 		'direccion_banquete'             => '',
 		'mapa_banquete_url'              => '',

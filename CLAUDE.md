@@ -557,3 +557,9 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   "Belén & Joaquín · 13 de febrero de 2027" (antes "bodabelennai").
 - (Mismo día) Quitada del texto de alojamiento la frase "Todos tenían habitaciones libres en Booking… pero
   mejor reservad con tiempo." a petición del usuario. La intro acaba en "…celebración en Lucena del Puerto."
+- **Hora de la celebración**: ajuste nuevo `hora_banquete` (tipo time, en "Ceremonia y celebración"; default en
+  helpers.php) pintado bajo "Celebración" como la de la ceremonia. Puesto a 14:00 y verificado.
+- "Alojamiento recomendado" → **"Alojamientos recomendados"** (título de la sección y de los ajustes).
+- `alojamiento_html`: dos grupos, "Cerca de la celebración (Lucena del Puerto)" (8: Lucena, Bonares, Rociana,
+  Moguer ×4, Trigueros) y "Cerca de la iglesia (Villarrasa)" (4). Ya no hay grupo "Moguer y Trigueros".
+- `bus_horario` corregido (vosotros en todo, puntuación y comillas «»), manteniendo la broma de la canción.

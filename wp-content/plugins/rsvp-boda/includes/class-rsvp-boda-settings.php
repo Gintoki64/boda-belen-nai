@@ -89,6 +89,7 @@ class RSVP_Boda_Settings {
 					array( 'lugar_ceremonia', 'Lugar de la ceremonia', 'text' ),
 					array( 'direccion_ceremonia', 'Dirección de la ceremonia', 'text' ),
 					array( 'mapa_ceremonia_url', 'URL del mapa embebido (ceremonia)', 'url' ),
+					array( 'hora_banquete', 'Hora de la celebración', 'time' ),
 					array( 'lugar_banquete', 'Lugar de la celebración', 'text' ),
 					array( 'direccion_banquete', 'Dirección de la celebración', 'text' ),
 					array( 'mapa_banquete_url', 'URL del mapa embebido (celebración)', 'url' ),
@@ -111,7 +112,7 @@ class RSVP_Boda_Settings {
 				),
 			),
 			'alojamiento'       => array(
-				'titulo' => 'Alojamiento recomendado',
+				'titulo' => 'Alojamientos recomendados',
 				'campos' => array(
 					array( 'alojamiento_html', 'Contenido', 'wysiwyg' ),
 				),

@@ -42,6 +42,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 			<div class="boda-ceremonia__bloque">
 				<h3>Celebración</h3>
+				<?php if ( rsvp_boda_get_option( 'hora_banquete' ) ) : ?>
+					<p class="boda-ceremonia__hora"><?php echo esc_html( rsvp_boda_get_option( 'hora_banquete' ) ); ?></p>
+				<?php endif; ?>
 				<p>
 					<strong><?php echo esc_html( rsvp_boda_get_option( 'lugar_banquete' ) ); ?></strong><br />
 					<?php echo esc_html( rsvp_boda_get_option( 'direccion_banquete' ) ); ?>
