@@ -511,3 +511,9 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
 - Ajuste `regalo_texto` (wp-admin, verificado en la web) en tres líneas: "Vuestra presencia será nuestro
   mejor regalo, / pero si queréis ayudarnos a iniciar este nuevo capítulo de nuestras vidas, / podéis
   hacerlo en el siguiente número de cuenta:" (los saltos de línea se respetan con `nl2br`).
+- Ajuste `alojamiento_html` rehecho (verificado en la web): 12 sitios, todos con disponibilidad en
+  Booking para el 13→14-02-2027 (comprobado el 2026-11-30). Grupos: "Cerca de la celebración"
+  (Lucena del Puerto, Bonares, Rociana), "Cerca de la iglesia (Villarrasa)" (La Palma ×2, Bollullos,
+  Niebla) y "Moguer y Trigueros". Nuevos: Hotel León (La Palma), Hostal El Lirio (Bollullos), Casa
+  rural deluxe (Bonares, sin nota: solo 2 opiniones) y Casa Dalia (Moguer). Descartados: La Casa del
+  Castillo (Niebla, 310 €/noche, 1 opinión) y Apartamento El Encanto (Villarrasa, 495 €, sin opiniones).
