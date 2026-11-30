@@ -16,8 +16,8 @@
 
 	var carta = datos.catalogo;
 	var APERITIVOS_REFERENCIA = 15;
-	var MAX_CATA = datos.limites.cata;
-	var SECCIONES_CATA = datos.limites.seccionesCata;
+	var GRUPOS_CATA = datos.limites.gruposCata;
+	var TIPO_CATA = { frios: 'aperitivo frío', calientes: 'aperitivo caliente', primeros: 'primer plato', segundos: 'segundo plato', postres: 'postre' };
 
 	var estado = {
 		version: parseInt( datos.estado.version, 10 ) || 0,
@@ -83,19 +83,40 @@
 		} );
 	}
 
-	// Platos marcados para la cata, en el orden de la carta (primeros y luego segundos).
-	function platosCata() {
+	// Grupo de la cata al que pertenece una sección (o null si esa sección no se prueba).
+	function grupoCata( seccionId ) {
+		var encontrado = null;
+		$.each( GRUPOS_CATA, function ( clave, grupo ) {
+			if ( grupo.secciones.indexOf( seccionId ) !== -1 ) {
+				encontrado = clave;
+				return false;
+			}
+		} );
+		return encontrado;
+	}
+
+	// Platos marcados para la cata, en el orden de la carta; con grupo, solo los de ese grupo.
+	function platosCata( soloGrupo ) {
 		var lista = [];
 		$.each( carta.secciones, function ( _, seccion ) {
-			if ( SECCIONES_CATA.indexOf( seccion.id ) !== -1 ) {
+			var grupo = grupoCata( seccion.id );
+			if ( grupo && ( ! soloGrupo || soloGrupo === grupo ) ) {
 				$.each( seccion.platos, function ( _, plato ) {
 					if ( marcas( plato.id ).c ) {
-						lista.push( { plato: plato, tipo: 'primeros' === seccion.id ? 'primer plato' : 'segundo plato' } );
+						lista.push( { plato: plato, grupo: grupo, tipo: TIPO_CATA[ seccion.id ] || seccion.titulo } );
 					}
 				} );
 			}
 		} );
 		return lista;
+	}
+
+	function maxCata() {
+		var total = 0;
+		$.each( GRUPOS_CATA, function ( _, grupo ) {
+			total += grupo.max;
+		} );
+		return total;
 	}
 
 	function seccionPorId( id ) {
@@ -212,7 +233,7 @@
 				.attr( 'title', m.n ? 'A Nai le gusta (quitar)' : 'Me gusta (Nai)' )
 				.html( '<span aria-hidden="true">♥</span> Nai' )
 		);
-		if ( SECCIONES_CATA.indexOf( seccion.id ) !== -1 ) {
+		if ( grupoCata( seccion.id ) ) {
 			$acciones.append(
 				$( '<button type="button" class="rsvp-boda-menu-voto rsvp-boda-menu-voto--cata" data-accion="c"></button>' )
 					.attr( 'aria-pressed', m.c ? 'true' : 'false' )
@@ -310,30 +331,45 @@
 	}
 
 	function pintarCata() {
-		var lista = platosCata();
+		var total = platosCata().length;
 		var $cata = $( '#rsvp-boda-menu-cata' ).empty();
 		$cata.append(
 			$( '<h2></h2>' ).append(
 				document.createTextNode( 'Para la cata ' ),
 				$( '<span class="rsvp-boda-menu-cata__contador"></span>' )
-					.toggleClass( 'is-completo', lista.length === MAX_CATA )
-					.text( lista.length + '/' + MAX_CATA )
+					.toggleClass( 'is-completo', total === maxCata() )
+					.text( total + '/' + maxCata() )
 			)
 		);
-		if ( ! lista.length ) {
-			$cata.append( $( '<p class="rsvp-boda-menu-resumen__vacio"></p>' ).text( 'Marca con «Cata» hasta ' + MAX_CATA + ' primeros o segundos.' ) );
-			return;
+		if ( ! total ) {
+			$cata.append( $( '<p class="rsvp-boda-menu-resumen__vacio"></p>' ).text( 'Marca con «Cata» los platos que queréis probar: aperitivos fríos y calientes, primeros, segundos y postres.' ) );
 		}
-		var $ol = $( '<ol></ol>' );
-		$.each( lista, function ( _, item ) {
-			$ol.append(
-				$( '<li></li>' ).append(
-					document.createTextNode( item.plato.nombre + ' ' ),
-					$( '<span class="rsvp-boda-menu-cata__tipo"></span>' ).text( '(' + item.tipo + ')' )
+		$.each( GRUPOS_CATA, function ( clave, grupo ) {
+			var lista = platosCata( clave );
+			if ( ! total ) {
+				return;
+			}
+			$cata.append(
+				$( '<h3></h3>' ).append(
+					document.createTextNode( grupo.nombre + ' ' ),
+					$( '<span class="rsvp-boda-menu-cata__contador"></span>' )
+						.toggleClass( 'is-completo', lista.length === grupo.max )
+						.text( lista.length + '/' + grupo.max )
 				)
 			);
+			if ( lista.length ) {
+				var $ol = $( '<ol></ol>' );
+				$.each( lista, function ( _, item ) {
+					$ol.append(
+						$( '<li></li>' ).append(
+							document.createTextNode( item.plato.nombre + ' ' ),
+							$( '<span class="rsvp-boda-menu-cata__tipo"></span>' ).text( '(' + item.tipo + ')' )
+						)
+					);
+				} );
+				$cata.append( $ol );
+			}
 		} );
-		$cata.append( $ol );
 	}
 
 	function pintarResumen() {
@@ -506,8 +542,9 @@
 		var seccion = seccionPorId( $( this ).closest( '.rsvp-boda-menu-seccion' ).attr( 'data-seccion' ) );
 		var valor = ! marcas( id )[ accion ];
 
-		if ( 'c' === accion && valor && platosCata().length >= MAX_CATA ) {
-			window.alert( 'Ya hay ' + MAX_CATA + ' platos para la cata. Quita uno antes de añadir otro.' );
+		var grupo = grupoCata( seccion.id );
+		if ( 'c' === accion && valor && grupo && platosCata( grupo ).length >= GRUPOS_CATA[ grupo ].max ) {
+			window.alert( 'Ya hay ' + GRUPOS_CATA[ grupo ].max + ' platos de «' + GRUPOS_CATA[ grupo ].nombre + '» para la cata. Quita uno antes de añadir otro.' );
 			return;
 		}
 
@@ -612,16 +649,25 @@
 		}
 		var $impresion = $( '#rsvp-boda-menu-impresion' ).empty();
 		$impresion.append( $( '<h1></h1>' ).text( 'Cata del menú · Belén y Nai' ) );
-		var $ol = $( '<ol class="rsvp-boda-menu-impresion__cata"></ol>' );
-		$.each( lista, function ( _, item ) {
-			$ol.append(
-				$( '<li></li>' ).append(
-					$( '<strong></strong>' ).text( item.plato.nombre ),
-					document.createTextNode( ' (' + item.tipo + ')' )
-				)
-			);
+		// Numeración seguida entre grupos (1, 2, 3… hasta el último postre) para apuntar por número.
+		var numero = 1;
+		$.each( GRUPOS_CATA, function ( clave, grupo ) {
+			var platos = platosCata( clave );
+			if ( ! platos.length ) {
+				return;
+			}
+			var $ol = $( '<ol class="rsvp-boda-menu-impresion__cata"></ol>' ).attr( 'start', numero );
+			$.each( platos, function ( _, item ) {
+				$ol.append(
+					$( '<li></li>' ).append(
+						$( '<strong></strong>' ).text( item.plato.nombre ),
+						document.createTextNode( ' (' + item.tipo + ')' )
+					)
+				);
+			} );
+			numero += platos.length;
+			$impresion.append( $( '<h2></h2>' ).text( grupo.nombre ), $ol );
 		} );
-		$impresion.append( $ol );
 		window.print();
 	} );
 

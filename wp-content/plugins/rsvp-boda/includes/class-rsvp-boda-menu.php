@@ -22,9 +22,23 @@ class RSVP_Boda_Menu {
 	const MAX_LARGO_NOTAS = 2000;
 	const INVITADOS_DEFECTO = 200;
 
-	// Cata: como mucho 5 platos principales (primeros y segundos) para probar con el catering.
-	const MAX_CATA       = 5;
-	const SECCIONES_CATA = array( 'primeros', 'segundos' );
+	// Cata con el catering: qué secciones se pueden probar y cuántos platos como mucho por grupo.
+	const GRUPOS_CATA = array(
+		'frios'       => array( 'nombre' => 'Aperitivos fríos', 'secciones' => array( 'frios' ), 'max' => 4 ),
+		'calientes'   => array( 'nombre' => 'Aperitivos calientes', 'secciones' => array( 'calientes' ), 'max' => 4 ),
+		'principales' => array( 'nombre' => 'Primeros y segundos', 'secciones' => array( 'primeros', 'segundos' ), 'max' => 5 ),
+		'postres'     => array( 'nombre' => 'Postres', 'secciones' => array( 'postres' ), 'max' => 2 ),
+	);
+
+	/** Sección → grupo de la cata. */
+	private static function grupo_cata( string $seccion ): string {
+		foreach ( self::GRUPOS_CATA as $grupo => $datos ) {
+			if ( in_array( $seccion, $datos['secciones'], true ) ) {
+				return $grupo;
+			}
+		}
+		return '';
+	}
 
 	public function __construct() {
 		add_action( 'wp_ajax_rsvp_boda_menu_guardar', array( $this, 'ajax_guardar' ) );
@@ -327,7 +341,7 @@ class RSVP_Boda_Menu {
 		$tipos_seccion = array_column( self::catalogo()['secciones'], 'tipo', 'id' );
 		$ids           = self::ids_platos();
 		$con_elegido   = array();
-		$en_cata       = 0;
+		$en_cata       = array();
 		$platos        = $entrada['platos'] ?? array();
 
 		if ( is_array( $platos ) ) {
@@ -343,10 +357,11 @@ class RSVP_Boda_Menu {
 					'c' => false,
 				);
 				$seccion = $ids[ $id ];
-				// Cata: solo primeros y segundos, y como mucho MAX_CATA.
-				if ( ! empty( $marcas['c'] ) && in_array( $seccion, self::SECCIONES_CATA, true ) && $en_cata < self::MAX_CATA ) {
-					$limpio['c'] = true;
-					$en_cata++;
+				// Cata: solo en las secciones de GRUPOS_CATA y sin pasar del máximo de cada grupo.
+				$grupo = self::grupo_cata( $seccion );
+				if ( ! empty( $marcas['c'] ) && '' !== $grupo && ( $en_cata[ $grupo ] ?? 0 ) < self::GRUPOS_CATA[ $grupo ]['max'] ) {
+					$limpio['c']       = true;
+					$en_cata[ $grupo ] = ( $en_cata[ $grupo ] ?? 0 ) + 1;
 				}
 				if ( $limpio['e'] && 'varios' !== $tipos_seccion[ $seccion ] ) {
 					if ( isset( $con_elegido[ $seccion ] ) ) {

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		Carta del catering del Convento de la Luz, en el orden en que se sirve. Cada uno marca con su
 		<span class="rsvp-boda-menu-ayuda__voto rsvp-boda-menu-ayuda__voto--b">♥ Belén</span> o
 		<span class="rsvp-boda-menu-ayuda__voto rsvp-boda-menu-ayuda__voto--n">♥ Nai</span> lo que le gusta, y con
-		<strong>Elegir</strong> se deja la decisión final. En primeros y segundos, <strong>Cata</strong> marca los 5 platos que probaréis con el catering. Empezar desde un menú cerrado marca sus platos y pone su precio; luego se cambia lo que queráis.
+		<strong>Elegir</strong> se deja la decisión final. <strong>Cata</strong> marca los platos que probaréis con el catering: hasta 4 aperitivos fríos, 4 calientes, 5 entre primeros y segundos y 2 postres. Empezar desde un menú cerrado marca sus platos y pone su precio; luego se cambia lo que queráis.
 	</p>
 
 	<div class="rsvp-boda-menu-controles">

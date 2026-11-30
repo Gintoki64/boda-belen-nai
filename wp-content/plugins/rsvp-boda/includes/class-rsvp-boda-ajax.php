@@ -81,7 +81,8 @@ class RSVP_Boda_Ajax {
 		if ( '' === $asiste ) {
 			$errores['asiste'] = 'Indica si asistes o no.';
 		}
-		if ( '' === $telefono ) {
+		// El teléfono solo hace falta a quien viene (bus, alergias, mesas...).
+		if ( '' === $telefono && 'no' !== $asiste ) {
 			$errores['telefono'] = 'Indica un teléfono de contacto.';
 		}
 
@@ -126,7 +127,10 @@ class RSVP_Boda_Ajax {
 		}
 		list( $num_acompanantes, $acompanantes ) = $resultado_acompanantes;
 
-		$necesita_bus = in_array( $_POST['necesita_bus'] ?? '', array( 'si', 'no' ), true ) ? $_POST['necesita_bus'] : 'no';
+		// Quien no viene no necesita bus, alergias ni canción: se ignora lo que llegue (el formulario
+		// los oculta, pero pueden venir rellenos de antes de cambiar a "No").
+		$viene        = 'si' === $asiste;
+		$necesita_bus = $viene && in_array( $_POST['necesita_bus'] ?? '', array( 'si', 'no' ), true ) ? $_POST['necesita_bus'] : 'no';
 		$parada_bus   = 'si' === $necesita_bus ? rsvp_boda_recortar( sanitize_text_field( wp_unslash( $_POST['parada_bus'] ?? '' ) ), 191 ) : '';
 		// El menú infantil solo se pide por acompañante (el titular es adulto); la columna de la
 		// respuesta queda en "si" si algún acompañante lo lleva, para contadores y filtros.
@@ -139,11 +143,11 @@ class RSVP_Boda_Ajax {
 			'num_acompanantes'   => $num_acompanantes,
 			'acompanantes'       => wp_json_encode( $acompanantes ),
 			'con_mas_uno'        => $permite_acompanantes ? 1 : 0,
-			'alergias'           => sanitize_textarea_field( wp_unslash( $_POST['alergias'] ?? '' ) ),
+			'alergias'           => $viene ? sanitize_textarea_field( wp_unslash( $_POST['alergias'] ?? '' ) ) : '',
 			'menu_infantil'      => $menu_infantil,
 			'necesita_bus'       => $necesita_bus,
 			'parada_bus'         => $parada_bus,
-			'cancion'            => sanitize_text_field( wp_unslash( $_POST['cancion'] ?? '' ) ),
+			'cancion'            => $viene ? sanitize_text_field( wp_unslash( $_POST['cancion'] ?? '' ) ) : '',
 			'telefono'           => $telefono,
 			'email'              => $email,
 			'ip_hash'            => rsvp_boda_hash_ip( $this->obtener_ip() ),

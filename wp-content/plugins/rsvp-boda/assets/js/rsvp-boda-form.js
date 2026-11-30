@@ -15,6 +15,10 @@
 		const radiosBus           = form.querySelectorAll( 'input[name="necesita_bus"]' );
 		const bloqueParada        = document.getElementById( 'rsvp-boda-bloque-parada' );
 		const mensajes            = document.getElementById( 'rsvp-boda-mensajes' );
+		const bloqueAsistencia    = document.getElementById( 'rsvp-boda-bloque-asistencia' );
+		const campoTelefono       = document.getElementById( 'rsvp-telefono' );
+		const marcaObligatorio    = document.getElementById( 'rsvp-telefono-obligatorio' );
+		const marcaOpcional       = document.getElementById( 'rsvp-telefono-opcional' );
 
 		let acompanantesPrevios = [];
 		const scriptPrevios = document.getElementById( 'rsvp-boda-acompanantes-previos' );
@@ -164,10 +168,28 @@
 			} );
 		}
 
+		// Con "No podré ir" el formulario se queda en lo mínimo: sin alergias, bus ni canción, y el
+		// teléfono pasa a opcional. Lo escrito no se borra, por si se vuelve a "Sí".
+		function actualizarCamposSegunAsistencia() {
+			const asisteNo = form.querySelector( 'input[name="asiste"]:checked' )?.value === 'no';
+			if ( bloqueAsistencia ) {
+				bloqueAsistencia.hidden = asisteNo;
+			}
+			if ( campoTelefono ) {
+				campoTelefono.required = ! asisteNo;
+			}
+			if ( marcaObligatorio && marcaOpcional ) {
+				marcaObligatorio.hidden = asisteNo;
+				marcaOpcional.hidden = ! asisteNo;
+			}
+		}
+
 		radiosAsiste.forEach( function ( radio ) {
 			radio.addEventListener( 'change', actualizarVisibilidadAcompanantes );
+			radio.addEventListener( 'change', actualizarCamposSegunAsistencia );
 		} );
 		actualizarVisibilidadAcompanantes();
+		actualizarCamposSegunAsistencia();
 
 		if ( bloqueParada ) {
 			radiosBus.forEach( function ( radio ) {
@@ -209,6 +231,7 @@
 				// El +1 conservado por la respuesta anterior no se hereda: vale el del enlace usado.
 				config.permiteAcompanantes = !! config.permiteAcompanantesNueva;
 				actualizarVisibilidadAcompanantes();
+				actualizarCamposSegunAsistencia();
 
 				campoNueva.value = '1';
 				mensajes.textContent = '';

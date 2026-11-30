@@ -495,9 +495,13 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
 - Estado en la opción `rsvp_boda_menu` (autoload no): por plato `b`/`n` (♥ Belén / ♥ Nai) y `e` (elegido; en secciones "uno" solo uno), `base` (menú 1–4: marca sus platos y pone su precio 98/103/108/113 €), `invitados`, `horas` extra de barra, `montaditos`, `notas`. Mismo control de versión 409 que Mesas.
 - Precio orientativo: base + estaciones no incluidas en la base + barra libre 14 € + horas × 3,5 € (por persona) × invitados + montaditos por unidad, todo + IVA.
 - Probado en producción (elegir base, votar, guardar, recargar) y dejado vacío.
-- Cata (mismo día): marca `c` por plato, solo en primeros y segundos y como mucho 5 (`MAX_CATA`, `SECCIONES_CATA`, saneado también en servidor). Recuadro "Para la cata" arriba del resumen, filtro "Para la cata" y botón "Imprimir cata" (hoja numerada con hueco para apuntar). "Imprimir menú" saca solo lo elegido, sin precios.
+- Cata (mismo día): marca `c` por plato con límite por grupo en `GRUPOS_CATA` (2026-11-10: 4 aperitivos fríos, 4 calientes, 5 entre primeros y segundos, 2 postres; saneado también en servidor). Recuadro "Para la cata" arriba del resumen, filtro "Para la cata" y botón "Imprimir cata" (hoja numerada con hueco para apuntar). "Imprimir menú" saca solo lo elegido, sin precios.
 
 ### Historia y contacto — 2026-11-08
 - Historia: en escritorio, si la última foto queda sola en su fila (o solo hay una), va centrada (`:last-child:nth-child(odd)`).
 - Contacto: dos teléfonos, `telefono_contacto` (Nai) y `telefono_contacto_2` (Belén; el número está guardado en los ajustes, no en el código). Se muestran como "600 11 22 33" con `boda_theme_telefono_legible()` (functions.php). Los mensajes de error del formulario siguen usando solo el de Nai.
 - (Más tarde) OG v2: `og-invitacion-v2.jpg`, tarjeta con nombres en vertical dentro del cuadrado central (WhatsApp recorta la miniatura en cuadrado). `boda_theme_og_imagen()` devuelve [url, ancho, alto] y header.php añade og:image:width/height/secure_url/alt, og:locale y og:site_name. og-default.jpg y og-invitacion.jpg se sobrescribieron con la misma imagen. theme-color ahora es granate.
+
+### Formulario con "No podré ir" — 2026-11-08
+- Con asiste = no: se ocultan alergias, bus y canción (`#rsvp-boda-bloque-asistencia`) y el teléfono pasa a opcional (JS + `required` en la plantilla según la respuesta previa). En el servidor el teléfono solo es obligatorio si no es "no", y para "no" se guardan alergias y canción vacías y bus = no.
+- Paradas: "Jardines de Murillo;Ubicación exacta y hora por confirmar" (ajuste `bus_paradas`).

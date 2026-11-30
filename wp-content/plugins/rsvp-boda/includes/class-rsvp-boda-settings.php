@@ -58,8 +58,7 @@ class RSVP_Boda_Settings {
 					'invitados'  => RSVP_Boda_Menu::MAX_INVITADOS,
 					'horas'      => RSVP_Boda_Menu::MAX_HORAS_EXTRA,
 					'montaditos'    => RSVP_Boda_Menu::MAX_MONTADITOS,
-					'cata'          => RSVP_Boda_Menu::MAX_CATA,
-					'seccionesCata' => RSVP_Boda_Menu::SECCIONES_CATA,
+					'gruposCata'    => RSVP_Boda_Menu::GRUPOS_CATA,
 				),
 			);
 			wp_add_inline_script( 'rsvp-boda-menu', 'var rsvpBodaMenu = ' . wp_json_encode( $datos ) . ';', 'before' );

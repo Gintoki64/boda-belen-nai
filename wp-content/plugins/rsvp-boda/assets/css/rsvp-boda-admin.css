@@ -682,6 +682,14 @@
 	font-weight: 600;
 }
 
+.rsvp-boda-menu-cata h3 {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin: 8px 0 2px;
+	font-size: 13px;
+}
+
 .rsvp-boda-menu-cata ol {
 	margin: 0 0 0 18px;
 }

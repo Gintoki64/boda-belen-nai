@@ -68,11 +68,12 @@ $email_valor     = $respuesta_previa['email'] ?? '';
 			<div id="rsvp-boda-nombres-acompanantes"></div>
 		</div>
 
+		<?php // Solo para quien viene: con "No podré ir" se oculta (y el servidor no guarda nada de esto). ?>
+		<div id="rsvp-boda-bloque-asistencia" <?php echo 'no' === $asiste_valor ? 'hidden' : ''; ?>>
 		<p class="rsvp-boda-campo">
 			<label for="rsvp-alergias">Tus alergias, intolerancias o menú especial</label>
 			<textarea id="rsvp-alergias" name="alergias" rows="3"><?php echo esc_textarea( $alergias_valor ); ?></textarea>
 		</p>
-
 
 		<?php if ( '1' === rsvp_boda_get_option( 'bus_activado', '0' ) ) : ?>
 			<fieldset class="rsvp-boda-campo">
@@ -95,10 +96,15 @@ $email_valor     = $respuesta_previa['email'] ?? '';
 			<label for="rsvp-cancion">¿Alguna canción que no puede faltar? <span class="rsvp-boda-opcional">(opcional)</span></label>
 			<input type="text" id="rsvp-cancion" name="cancion" value="<?php echo esc_attr( $cancion_valor ); ?>" />
 		</p>
+		</div>
 
+		<?php $telefono_obligatorio = 'no' !== $asiste_valor; // Quien no viene puede dejarlo en blanco. ?>
 		<p class="rsvp-boda-campo">
-			<label for="rsvp-telefono">Teléfono de contacto <span class="rsvp-boda-obligatorio">*</span></label>
-			<input type="tel" id="rsvp-telefono" name="telefono" required maxlength="30" value="<?php echo esc_attr( $telefono_valor ); ?>" />
+			<label for="rsvp-telefono">Teléfono de contacto
+				<span class="rsvp-boda-obligatorio" id="rsvp-telefono-obligatorio" <?php echo $telefono_obligatorio ? '' : 'hidden'; ?>>*</span>
+				<span class="rsvp-boda-opcional" id="rsvp-telefono-opcional" <?php echo $telefono_obligatorio ? 'hidden' : ''; ?>>(opcional)</span>
+			</label>
+			<input type="tel" id="rsvp-telefono" name="telefono" <?php echo $telefono_obligatorio ? 'required' : ''; ?> maxlength="30" value="<?php echo esc_attr( $telefono_valor ); ?>" />
 		</p>
 
 		<p class="rsvp-boda-campo">
