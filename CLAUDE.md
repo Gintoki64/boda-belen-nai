@@ -616,3 +616,15 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   carga `section-contacto.php`, por los bots de spam. El archivo se conserva. Los ajustes `telefono_contacto` y
   `telefono_contacto_2` **no se vacían**: los usan el correo al invitado, los avisos de error del formulario y el texto
   de plazo cerrado (que volverá a enseñar el teléfono de Nai en la web cuando se desactive el formulario).
+- **Mesas conectada con "El salón"** (https://mesas.knight64.es, app en la Raspberry Pi; subido y verificado): plano del
+  salón para ordenador y móvil. Los datos siguen solo aquí, en `rsvp_boda_mesas`. Se entra con el botón "Abrir el plano
+  del salón" de Boda → Mesas (enlace firmado de 2 minutos). Todo lo demás de la app está en su README y en el wiki.
+  - `RSVP_Boda_Mesas::aplicar_operaciones()` sustituye a guardar el estado entero y al 409: cada cambio es una operación
+    pequeña (`sentar`, `mesa`, `quitar_mesa`, `manual`, `quitar_manual`, `comensales`) bajo `GET_LOCK`. La página Mesas ya no
+    tiene botón Guardar: guarda sola y consulta cada 6 s. Las mesas tienen además `x`, `y`, `forma` y `giro`.
+  - `class-rsvp-boda-mesas-app.php`: ruta REST `rsvp-boda/v1/mesas`, con la cabecera `X-Mesas-Clave`. La url y la clave están
+    en `includes/conexion-mesas.php`, **solo en el servidor** (ignorado por git; no borrarlo al subir). Sin él, la ruta y el
+    botón no existen.
+  - **La ruta es solo POST, también para leer**: LiteSpeed cachea los GET de la API REST sin mirar la clave y enseñaría la
+    lista de invitados a cualquiera. No añadir rutas GET con datos de invitados.
+  - Al dar de baja la boda: borrar también `/var/www/mesas.knight64.es` en la Pi (guarda una copia en `.data/`).

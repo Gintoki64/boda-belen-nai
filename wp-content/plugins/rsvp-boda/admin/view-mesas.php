@@ -17,9 +17,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="notice notice-error"><p>Esta pantalla necesita JavaScript activado para funcionar.</p></div>
 	</noscript>
 
+	<?php if ( RSVP_Boda_Mesas_App::enlace() ) : ?>
+		<p>
+			<a class="button button-primary button-hero" href="<?php echo esc_url( RSVP_Boda_Mesas_App::enlace() ); ?>" target="_blank" rel="noopener">Abrir el plano del salón</a>
+		</p>
+	<?php endif; ?>
+
 	<p class="rsvp-boda-mesas-ayuda">
 		Arrastra a cada persona a su mesa. En el móvil: toca una persona para seleccionarla y después toca la mesa (o «Sin mesa»).
 		Solo aparecen quienes han confirmado que vienen; si alguien no ha confirmado por la web, añádelo a mano.
+		Todo se guarda solo, y lo que cambie otra persona o el plano del salón aparece aquí a los pocos segundos.
 	</p>
 
 	<div class="rsvp-boda-contadores rsvp-boda-mesas-resumen">
@@ -54,7 +61,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<span class="rsvp-boda-mesas-controles__separador" aria-hidden="true"></span>
 
-		<button type="button" class="button button-primary" id="rsvp-boda-mesas-guardar">Guardar</button>
 		<button type="button" class="button" id="rsvp-boda-mesas-imprimir">Imprimir</button>
 		<span class="rsvp-boda-mesas-estado" id="rsvp-boda-mesas-estado" role="status" aria-live="polite"></span>
 	</div>

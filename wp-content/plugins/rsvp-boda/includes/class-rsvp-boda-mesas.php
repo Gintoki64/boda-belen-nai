@@ -11,6 +11,10 @@
  * Claves de persona: titular `r{id}-0`; acompañante con nombre `r{id}-a{hash del nombre}` (así, si
  * el invitado quita a un acompañante, los demás no heredan su silla); acompañante sin nombre
  * `r{id}-{posición}`; a mano `m{id}`. Las claves antiguas por posición se traducen al leer.
+ *
+ * Los cambios llegan como operaciones sueltas ("sienta a X en la mesa Y"), nunca como el reparto
+ * entero, y se aplican una a una sobre lo último guardado. Así esta pantalla y la app de mesas
+ * (class-rsvp-boda-mesas-app.php) pueden usarse a la vez sin pisarse.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,9 +31,12 @@ class RSVP_Boda_Mesas {
 	const MAX_LARGO_NOMBRE   = 100;
 	const MAX_LARGO_NOTA     = 200;
 	const COMENSALES_DEFECTO = 10;
+	const MAX_OPERACIONES    = 1500;
+	const MAX_COORDENADA     = 20000;
 
 	public function __construct() {
-		add_action( 'wp_ajax_rsvp_boda_mesas_guardar', array( $this, 'ajax_guardar' ) );
+		add_action( 'wp_ajax_rsvp_boda_mesas_leer', array( $this, 'ajax_leer' ) );
+		add_action( 'wp_ajax_rsvp_boda_mesas_operar', array( $this, 'ajax_operar' ) );
 	}
 
 	/**
@@ -268,6 +275,11 @@ class RSVP_Boda_Mesas {
 				'id'        => $id,
 				'nombre'    => $nombre,
 				'capacidad' => max( 1, min( self::MAX_CAPACIDAD, $capacidad ) ),
+				// Dibujo de la mesa en el plano de la app (null = aún sin colocar).
+				'x'         => self::sanear_coordenada( $mesa['x'] ?? null ),
+				'y'         => self::sanear_coordenada( $mesa['y'] ?? null ),
+				'forma'     => 'larga' === ( $mesa['forma'] ?? '' ) ? 'larga' : 'redonda',
+				'giro'      => 90 === (int) ( is_scalar( $mesa['giro'] ?? 0 ) ? $mesa['giro'] ?? 0 : 0 ) ? 90 : 0,
 			);
 		}
 
@@ -309,21 +321,209 @@ class RSVP_Boda_Mesas {
 		return preg_match( '/^[a-z0-9_-]{1,40}$/', $valor ) ? $valor : '';
 	}
 
+	private static function sanear_coordenada( $valor ): ?int {
+		return is_numeric( $valor ) ? (int) max( -self::MAX_COORDENADA, min( self::MAX_COORDENADA, round( (float) $valor ) ) ) : null;
+	}
+
 	private static function sanear_texto( $valor, int $largo ): string {
 		$valor = is_scalar( $valor ) ? sanitize_text_field( (string) $valor ) : '';
 		return function_exists( 'mb_substr' ) ? mb_substr( $valor, 0, $largo ) : substr( $valor, 0, $largo );
 	}
 
 	/**
-	 * AJAX: guarda el estado completo. Control de versión optimista para que dos personas
-	 * editando a la vez no se pisen sin darse cuenta.
+	 * Todo lo que necesita una pantalla de mesas: reparto y personas. La huella cambia cuando cambia
+	 * cualquier dato, también si alguien confirma, así que sirve para saber si hay algo nuevo.
 	 */
-	public function ajax_guardar(): void {
+	public static function foto(): array {
+		$estado   = self::obtener();
+		$personas = array_map(
+			static function ( array $persona ): array {
+				unset( $persona['clave_antigua'] );
+				return $persona;
+			},
+			self::personas( array() )
+		);
+
+		$foto = array(
+			'comensales_defecto' => $estado['comensales_defecto'],
+			'mesas'              => $estado['mesas'],
+			'manuales'           => $estado['manuales'],
+			// Objeto y no array: vacío tiene que llegar como {} y no como [].
+			'asignaciones'       => (object) $estado['asignaciones'],
+			'personas'           => $personas,
+		);
+		$foto['huella'] = md5( (string) wp_json_encode( $foto ) );
+		return $foto;
+	}
+
+	/**
+	 * Aplica una lista de operaciones sobre lo último guardado. Todas fijan un valor en vez de
+	 * sumar o alternar, así que repetir un envío que se quedó a medias no estropea nada:
+	 *
+	 *   sentar        clave, mesa ('' = sin mesa), antes (clave de quien queda justo detrás; opcional)
+	 *   mesa          id y los campos que cambian (nombre, capacidad, x, y, forma, giro); la crea si no existe
+	 *   quitar_mesa   id
+	 *   manual        id, nombre, nota
+	 *   quitar_manual id
+	 *   comensales    valor
+	 *
+	 * El candado de MySQL evita que dos envíos simultáneos lean lo mismo y el segundo borre al primero.
+	 *
+	 * @return bool False si no se ha podido conseguir el candado (no se ha guardado nada).
+	 */
+	public static function aplicar_operaciones( array $operaciones ): bool {
+		global $wpdb;
+
+		$candado = $wpdb->prefix . self::OPCION;
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $candado ) ) ) {
+			return false;
+		}
+
+		// La opción puede estar ya leída en esta petición: hay que volver a la base de datos.
+		wp_cache_delete( self::OPCION, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+
+		$guardado = get_option( self::OPCION, false );
+		$estado   = self::sanear_estado( is_array( $guardado ) ? $guardado : array() );
+
+		foreach ( array_slice( $operaciones, 0, self::MAX_OPERACIONES ) as $operacion ) {
+			if ( is_array( $operacion ) ) {
+				$estado = self::aplicar_operacion( $estado, $operacion );
+			}
+		}
+
+		$estado                 = self::sanear_estado( $estado );
+		$estado['asignaciones'] = self::filtrar_asignaciones( $estado['asignaciones'], self::personas( $estado['manuales'] ), $estado['mesas'] );
+		$estado['version']      = ( is_array( $guardado ) ? absint( $guardado['version'] ?? 0 ) : 0 ) + 1;
+
+		if ( false === $guardado ) {
+			add_option( self::OPCION, $estado, '', 'no' );
+		} else {
+			update_option( self::OPCION, $estado, false );
+		}
+
+		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $candado ) );
+		return true;
+	}
+
+	private static function aplicar_operacion( array $estado, array $operacion ): array {
+		$id = self::sanear_id( $operacion['id'] ?? '' );
+
+		switch ( $operacion['op'] ?? '' ) {
+			case 'sentar':
+				$clave = is_scalar( $operacion['clave'] ?? null ) ? (string) $operacion['clave'] : '';
+				$mesa  = self::sanear_id( $operacion['mesa'] ?? '' );
+				$antes = is_scalar( $operacion['antes'] ?? null ) ? (string) $operacion['antes'] : '';
+				if ( '' === $clave ) {
+					break;
+				}
+				if ( '' === $mesa ) {
+					unset( $estado['asignaciones'][ $clave ] );
+				} elseif ( '' !== $antes && $antes !== $clave && ( $estado['asignaciones'][ $antes ] ?? '' ) === $mesa ) {
+					// El orden de las asignaciones es el orden de las sillas.
+					unset( $estado['asignaciones'][ $clave ] );
+					$sitio                  = array_search( $antes, array_map( 'strval', array_keys( $estado['asignaciones'] ) ), true );
+					$estado['asignaciones'] = array_slice( $estado['asignaciones'], 0, $sitio, true )
+						+ array( $clave => $mesa )
+						+ array_slice( $estado['asignaciones'], $sitio, null, true );
+				} elseif ( ( $estado['asignaciones'][ $clave ] ?? '' ) !== $mesa || array_key_exists( 'antes', $operacion ) ) {
+					unset( $estado['asignaciones'][ $clave ] );
+					$estado['asignaciones'][ $clave ] = $mesa;
+				}
+				break;
+
+			case 'mesa':
+				if ( '' === $id ) {
+					break;
+				}
+				$cambios = array_intersect_key( $operacion, array_flip( array( 'nombre', 'capacidad', 'x', 'y', 'forma', 'giro' ) ) );
+				$indice  = array_search( $id, array_column( $estado['mesas'], 'id' ), true );
+				if ( false === $indice ) {
+					$estado['mesas'][] = array( 'id' => $id ) + $cambios + array( 'capacidad' => $estado['comensales_defecto'] );
+				} else {
+					$estado['mesas'][ $indice ] = array_merge( $estado['mesas'][ $indice ], $cambios );
+				}
+				break;
+
+			case 'quitar_mesa':
+				$estado['mesas']        = array_values( array_filter( $estado['mesas'], static fn( $mesa ) => $mesa['id'] !== $id ) );
+				$estado['asignaciones'] = array_filter( $estado['asignaciones'], static fn( $mesa_id ) => $mesa_id !== $id );
+				break;
+
+			case 'manual':
+				if ( '' === $id ) {
+					break;
+				}
+				$manual = array(
+					'id'     => $id,
+					'nombre' => $operacion['nombre'] ?? '',
+					'nota'   => $operacion['nota'] ?? '',
+				);
+				$indice = array_search( $id, array_column( $estado['manuales'], 'id' ), true );
+				if ( false === $indice ) {
+					$estado['manuales'][] = $manual;
+				} else {
+					$estado['manuales'][ $indice ] = $manual;
+				}
+				break;
+
+			case 'quitar_manual':
+				$estado['manuales'] = array_values( array_filter( $estado['manuales'], static fn( $manual ) => $manual['id'] !== $id ) );
+				unset( $estado['asignaciones'][ 'm' . $id ] );
+				break;
+
+			case 'comensales':
+				$estado['comensales_defecto'] = max( 1, min( self::MAX_CAPACIDAD, absint( is_scalar( $operacion['valor'] ?? 0 ) ? $operacion['valor'] ?? 0 : 0 ) ) );
+				break;
+		}
+
+		return $estado;
+	}
+
+	/**
+	 * AJAX: foto actual, o solo "igual" si el navegador ya tiene la última.
+	 */
+	public function ajax_leer(): void {
+		$this->comprobar_acceso();
+		$foto  = self::foto();
+		$igual = isset( $_POST['huella'] ) && $foto['huella'] === sanitize_text_field( wp_unslash( $_POST['huella'] ) );
+		wp_send_json_success( $igual ? array( 'igual' => true ) : $foto );
+	}
+
+	/**
+	 * AJAX: aplica los cambios de esta pantalla y devuelve cómo queda todo.
+	 */
+	public function ajax_operar(): void {
+		$this->comprobar_acceso();
+
+		$operaciones = json_decode( wp_unslash( (string) ( $_POST['operaciones'] ?? '' ) ), true );
+		if ( ! is_array( $operaciones ) ) {
+			wp_send_json_error(
+				array(
+					'codigo'  => 'datos',
+					'mensaje' => 'No se han recibido datos válidos. Inténtalo de nuevo.',
+				),
+				400
+			);
+		}
+		if ( ! self::aplicar_operaciones( $operaciones ) ) {
+			wp_send_json_error(
+				array(
+					'codigo'  => 'ocupado',
+					'mensaje' => 'Las mesas se están guardando desde otro sitio.',
+				),
+				503
+			);
+		}
+		wp_send_json_success( self::foto() );
+	}
+
+	private function comprobar_acceso(): void {
 		if ( ! check_ajax_referer( 'rsvp_boda_mesas', 'nonce', false ) ) {
 			wp_send_json_error(
 				array(
 					'codigo'  => 'nonce',
-					'mensaje' => 'La sesión ha caducado. Recarga la página (tus cambios no guardados se perderán).',
+					'mensaje' => 'La sesión ha caducado. Recarga la página.',
 				),
 				403
 			);
@@ -337,48 +537,5 @@ class RSVP_Boda_Mesas {
 				403
 			);
 		}
-
-		$entrada = json_decode( wp_unslash( (string) ( $_POST['estado'] ?? '' ) ), true );
-		if ( ! is_array( $entrada ) ) {
-			wp_send_json_error(
-				array(
-					'codigo'  => 'datos',
-					'mensaje' => 'No se han recibido datos válidos. Inténtalo de nuevo.',
-				),
-				400
-			);
-		}
-
-		$guardado = get_option( self::OPCION, '' );
-		$version  = is_array( $guardado ) && isset( $guardado['version'] ) ? absint( $guardado['version'] ) : 0;
-
-		if ( ! isset( $_POST['version'] ) || absint( wp_unslash( $_POST['version'] ) ) !== $version ) {
-			wp_send_json_error(
-				array(
-					'codigo'  => 'conflicto',
-					'mensaje' => 'Otra persona ha cambiado las mesas mientras editabas. Recarga la página (tus cambios no guardados se perderán).',
-				),
-				409
-			);
-		}
-
-		$estado                 = self::sanear_estado( $entrada );
-		$personas               = self::personas( $estado['manuales'] );
-		$estado['asignaciones'] = self::filtrar_asignaciones( $estado['asignaciones'], $personas, $estado['mesas'] );
-		$estado['version']      = $version + 1;
-
-		// add_option si no existe para fijar autoload = no desde el principio.
-		if ( false === get_option( self::OPCION, false ) ) {
-			add_option( self::OPCION, $estado, '', 'no' );
-		} else {
-			update_option( self::OPCION, $estado, false );
-		}
-
-		wp_send_json_success(
-			array(
-				'version' => $estado['version'],
-				'mensaje' => 'Mesas guardadas.',
-			)
-		);
 	}
 }

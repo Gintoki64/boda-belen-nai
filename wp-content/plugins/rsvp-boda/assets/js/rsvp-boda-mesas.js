@@ -1,8 +1,10 @@
 /**
  * Pantalla Boda → Mesas: reparto de personas en mesas.
  *
- * Todo el estado vive aquí en memoria y se guarda entero con el botón "Guardar" (AJAX
- * rsvp_boda_mesas_guardar). Tras cada cambio de reparto se vuelve a pintar todo: son pocas
+ * Cada cambio se guarda solo: se compara el estado con lo último que confirmó el servidor (`base`) y
+ * se mandan solo las diferencias (AJAX rsvp_boda_mesas_operar). Cada pocos segundos se pregunta si
+ * hay algo nuevo (rsvp_boda_mesas_leer): cambios de otra persona, del plano del salón o alguien que
+ * acaba de confirmar. Tras cada cambio de reparto se vuelve a pintar todo: son pocas
  * decenas de mesas y unos cientos de personas como mucho, así que es más simple que ir
  * parcheando el DOM. Los datos de personas se insertan siempre con .text(), nunca como HTML.
  *
@@ -20,24 +22,21 @@
 	var MAX_MESAS = datos.limites.mesas;
 	var MAX_CAPACIDAD = datos.limites.capacidad;
 
-	var estado = {
-		version: parseInt( datos.estado.version, 10 ) || 0,
-		comensales_defecto: parseInt( datos.estado.comensales_defecto, 10 ) || 10,
-		mesas: datos.estado.mesas || [],
-		manuales: datos.estado.manuales || [],
-		// PHP manda [] cuando está vacío; aquí necesitamos un objeto clave → mesa.
-		asignaciones: Array.isArray( datos.estado.asignaciones ) ? {} : ( datos.estado.asignaciones || {} )
-	};
+	var ESPERA_GUARDAR = 500;
+	var ESPERA_LEER = 6000;
+	var ESPERA_REINTENTO = 5000;
 
+	var estado = {};
+	// Lo último que ha confirmado el servidor, para saber qué cambios son de esta pantalla.
+	var base = {};
+	var huella = '';
 	// Personas que vienen de las confirmaciones (las manuales se recalculan desde estado.manuales).
-	var personasConfirmadas = $.grep( datos.personas || [], function ( p ) {
-		return 'manual' !== p.tipo;
-	} );
+	var personasConfirmadas = [];
 
-	var sucio = false;
-	// Cuenta los cambios: si se toca algo mientras se está guardando, al terminar sigue "sin guardar".
-	var cambios = 0;
 	var guardando = false;
+	var arrastrando = false;
+	var caducada = false;
+	var temporizador = null;
 	var seleccionada = null;
 
 	var $rejilla = $( '#rsvp-boda-mesas-rejilla' );
@@ -125,9 +124,11 @@
 	}
 
 	function marcarSucio() {
-		sucio = true;
-		cambios++;
-		$estadoTexto.removeClass( 'is-ok is-error' ).addClass( 'is-pendiente' ).text( 'Cambios sin guardar' );
+		if ( caducada ) {
+			return;
+		}
+		mostrarEstado( 'Guardando…', 'pendiente' );
+		programarGuardado( ESPERA_GUARDAR );
 	}
 
 	function mostrarEstado( texto, tipo ) {
@@ -314,6 +315,9 @@
 			items: '> .rsvp-boda-mesas-persona',
 			cancel: 'button, input',
 			placeholder: 'rsvp-boda-mesas-hueco',
+			start: function () {
+				arrastrando = true;
+			},
 			tolerance: 'pointer',
 			cursor: 'move',
 			stop: function ( evento, ui ) {
@@ -321,6 +325,7 @@
 				var destino = String( ui.item.parent().attr( 'data-mesa' ) || '' );
 				// Repintar fuera del callback: destruir el sortable dentro de su propio "stop" da guerra.
 				window.setTimeout( function () {
+					arrastrando = false;
 					mover( clave, destino );
 				}, 0 );
 			}
@@ -510,68 +515,211 @@
 		pintar();
 	} );
 
-	/* ---------- Guardar ---------- */
+	/* ---------- Guardar y actualizar ---------- */
 
-	function mensajeDeError( respuesta ) {
-		if ( respuesta && respuesta.data && respuesta.data.mensaje ) {
-			return respuesta.data.mensaje;
-		}
-		if ( '-1' === String( respuesta ) || -1 === respuesta ) {
-			return 'La sesión ha caducado. Recarga la página (tus cambios no guardados se perderán).';
-		}
-		return 'No se han podido guardar las mesas. Comprueba la conexión e inténtalo de nuevo.';
+	function copia( valor ) {
+		return JSON.parse( JSON.stringify( valor ) );
 	}
 
-	function fallo( respuesta ) {
-		var mensaje = mensajeDeError( respuesta );
-		mostrarEstado( mensaje, 'error' );
-		window.alert( mensaje );
+	function porId( lista ) {
+		var mapa = {};
+		$.each( lista, function ( i, elemento ) {
+			mapa[ elemento.id ] = elemento;
+		} );
+		return mapa;
 	}
 
-	$( '#rsvp-boda-mesas-guardar' ).on( 'click', function () {
-		if ( guardando ) {
+	// Operaciones que llevan de `antes` a `despues` (el formato está en aplicar_operaciones(), en PHP).
+	function diferencias( antes, despues ) {
+		var ops = [];
+		var mesasAntes = porId( antes.mesas );
+		var mesasDespues = porId( despues.mesas );
+		var manualesAntes = porId( antes.manuales );
+		var manualesDespues = porId( despues.manuales );
+
+		if ( antes.comensales_defecto !== despues.comensales_defecto ) {
+			ops.push( { op: 'comensales', valor: despues.comensales_defecto } );
+		}
+		$.each( despues.mesas, function ( i, mesa ) {
+			var previa = mesasAntes[ mesa.id ];
+			if ( ! previa || previa.nombre !== mesa.nombre || previa.capacidad !== mesa.capacidad ) {
+				ops.push( { op: 'mesa', id: mesa.id, nombre: mesa.nombre, capacidad: mesa.capacidad } );
+			}
+		} );
+		$.each( despues.manuales, function ( i, manual ) {
+			if ( ! manualesAntes[ manual.id ] ) {
+				ops.push( { op: 'manual', id: manual.id, nombre: manual.nombre, nota: manual.nota } );
+			}
+		} );
+		$.each( despues.asignaciones, function ( clave, mesa ) {
+			if ( antes.asignaciones[ clave ] !== mesa ) {
+				ops.push( { op: 'sentar', clave: clave, mesa: mesa } );
+			}
+		} );
+		$.each( antes.asignaciones, function ( clave ) {
+			if ( ! despues.asignaciones[ clave ] ) {
+				ops.push( { op: 'sentar', clave: clave, mesa: '' } );
+			}
+		} );
+		$.each( antes.manuales, function ( i, manual ) {
+			if ( ! manualesDespues[ manual.id ] ) {
+				ops.push( { op: 'quitar_manual', id: manual.id } );
+			}
+		} );
+		$.each( antes.mesas, function ( i, mesa ) {
+			if ( ! mesasDespues[ mesa.id ] ) {
+				ops.push( { op: 'quitar_mesa', id: mesa.id } );
+			}
+		} );
+		return ops;
+	}
+
+	// Repite sobre `destino` los cambios de esta pantalla que el servidor aún no tiene.
+	function aplicar( destino, ops ) {
+		$.each( ops, function ( i, op ) {
+			var existente;
+			switch ( op.op ) {
+				case 'comensales':
+					destino.comensales_defecto = op.valor;
+					break;
+				case 'mesa':
+					existente = porId( destino.mesas )[ op.id ];
+					if ( existente ) {
+						existente.nombre = op.nombre;
+						existente.capacidad = op.capacidad;
+					} else {
+						destino.mesas.push( { id: op.id, nombre: op.nombre, capacidad: op.capacidad } );
+					}
+					break;
+				case 'quitar_mesa':
+					destino.mesas = $.grep( destino.mesas, function ( mesa ) {
+						return mesa.id !== op.id;
+					} );
+					break;
+				case 'manual':
+					if ( ! porId( destino.manuales )[ op.id ] ) {
+						destino.manuales.push( { id: op.id, nombre: op.nombre, nota: op.nota } );
+					}
+					break;
+				case 'quitar_manual':
+					destino.manuales = $.grep( destino.manuales, function ( manual ) {
+						return manual.id !== op.id;
+					} );
+					break;
+				case 'sentar':
+					if ( op.mesa ) {
+						destino.asignaciones[ op.clave ] = op.mesa;
+					} else {
+						delete destino.asignaciones[ op.clave ];
+					}
+					break;
+			}
+		} );
+		return destino;
+	}
+
+	// `sinEnviar`: cambios hechos aquí que la foto recibida todavía no incluye.
+	function recibir( foto, sinEnviar ) {
+		huella = foto.huella;
+		personasConfirmadas = foto.personas || [];
+		base = {
+			comensales_defecto: parseInt( foto.comensales_defecto, 10 ) || 10,
+			mesas: foto.mesas || [],
+			manuales: foto.manuales || [],
+			asignaciones: foto.asignaciones || {}
+		};
+		estado = aplicar( copia( base ), sinEnviar );
+		if ( ! $( '#rsvp-boda-mesas-num, #rsvp-boda-mesas-comensales' ).is( ':focus' ) ) {
+			$( '#rsvp-boda-mesas-num' ).val( estado.mesas.length );
+			$( '#rsvp-boda-mesas-comensales' ).val( estado.comensales_defecto );
+		}
+		if ( ! ocupado() ) {
+			pintar();
+		}
+	}
+
+	// Repintar mientras se arrastra o se escribe en una mesa cortaría lo que se está haciendo.
+	function ocupado() {
+		return arrastrando || $rejilla.find( 'input:focus' ).length > 0;
+	}
+
+	function programarGuardado( espera ) {
+		window.clearTimeout( temporizador );
+		temporizador = window.setTimeout( guardar, espera );
+	}
+
+	function guardar() {
+		if ( guardando || caducada ) {
+			return;
+		}
+		var ops = diferencias( base, estado );
+		if ( ! ops.length ) {
+			mostrarEstado( 'Guardado', 'ok' );
 			return;
 		}
 		guardando = true;
-		var $boton = $( this ).prop( 'disabled', true );
-		mostrarEstado( 'Guardando…', 'pendiente' );
-		var cambiosEnviados = cambios;
+		var enviado = copia( estado );
 
 		$.post( datos.ajaxUrl, {
-			action: 'rsvp_boda_mesas_guardar',
+			action: 'rsvp_boda_mesas_operar',
 			nonce: datos.nonce,
-			version: estado.version,
-			estado: JSON.stringify( {
-				comensales_defecto: estado.comensales_defecto,
-				mesas: estado.mesas,
-				manuales: estado.manuales,
-				asignaciones: estado.asignaciones
-			} )
+			operaciones: JSON.stringify( ops )
 		} )
 			.done( function ( respuesta ) {
-				if ( respuesta && respuesta.success ) {
-					estado.version = parseInt( respuesta.data.version, 10 ) || estado.version + 1;
-					if ( cambios === cambiosEnviados ) {
-						sucio = false;
-						mostrarEstado( 'Guardado', 'ok' );
-					} else {
-						mostrarEstado( 'Cambios sin guardar', 'pendiente' );
-					}
-				} else {
+				guardando = false;
+				if ( ! respuesta || ! respuesta.success ) {
 					fallo( respuesta );
+					return;
+				}
+				recibir( respuesta.data, diferencias( enviado, estado ) );
+				if ( diferencias( base, estado ).length ) {
+					programarGuardado( ESPERA_GUARDAR );
+				} else {
+					mostrarEstado( 'Guardado', 'ok' );
 				}
 			} )
 			.fail( function ( xhr ) {
-				fallo( xhr.responseJSON || xhr.responseText );
-			} )
-			.always( function () {
 				guardando = false;
-				$boton.prop( 'disabled', false );
+				fallo( xhr.responseJSON || xhr.responseText );
 			} );
+	}
+
+	function fallo( respuesta ) {
+		var codigo = respuesta && respuesta.data ? respuesta.data.codigo : '';
+		if ( 'nonce' === codigo || 'permiso' === codigo || '0' === String( respuesta ) ) {
+			caducada = true;
+			mostrarEstado( 'La sesión ha caducado y lo último no se ha guardado. Recarga la página.', 'error' );
+			return;
+		}
+		mostrarEstado( 'No se ha podido guardar. Se vuelve a intentar solo.', 'error' );
+		programarGuardado( ESPERA_REINTENTO );
+	}
+
+	function leer() {
+		if ( document.hidden || guardando || caducada || ocupado() || diferencias( base, estado ).length ) {
+			return;
+		}
+		$.post( datos.ajaxUrl, { action: 'rsvp_boda_mesas_leer', nonce: datos.nonce, huella: huella } )
+			.done( function ( respuesta ) {
+				if ( respuesta && respuesta.success && ! respuesta.data.igual && ! guardando ) {
+					recibir( respuesta.data, diferencias( base, estado ) );
+				}
+			} );
+	}
+
+	window.setInterval( leer, ESPERA_LEER );
+	$( document ).on( 'visibilitychange', leer );
+	$rejilla.on( 'blur', 'input', function () {
+		// Lo que llegó mientras se escribía aún no está pintado. Con retardo: el foco puede ir a otra casilla.
+		window.setTimeout( function () {
+			if ( ! ocupado() ) {
+				pintar();
+			}
+		}, 150 );
 	} );
 
 	$( window ).on( 'beforeunload', function ( evento ) {
-		if ( sucio ) {
+		if ( diferencias( base, estado ).length ) {
 			evento.preventDefault();
 			evento.originalEvent.returnValue = '';
 			return '';
@@ -647,7 +795,5 @@
 
 	/* ---------- Arranque ---------- */
 
-	$( '#rsvp-boda-mesas-num' ).val( estado.mesas.length );
-	$( '#rsvp-boda-mesas-comensales' ).val( estado.comensales_defecto );
-	pintar();
+	recibir( datos.foto, [] );
 }( jQuery ) );

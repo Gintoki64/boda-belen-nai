@@ -26,3 +26,6 @@ Thumbs.db
 *.docx
 .~lock.*
 fotoHistoria.jpg
+
+# Dirección y clave de la app de mesas
+conexion-mesas.php
