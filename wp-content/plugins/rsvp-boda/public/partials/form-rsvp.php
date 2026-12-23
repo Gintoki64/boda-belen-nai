@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $nombre_valor    = $respuesta_previa['nombre_completo'] ?? $nombre_prefijado;
+$mote_valor      = (string) ( $respuesta_previa['mote'] ?? '' );
 $asiste_valor    = $respuesta_previa['asiste'] ?? '';
 $acompanantes_previos = $respuesta_previa ? rsvp_boda_decodificar_acompanantes( $respuesta_previa['acompanantes'] ) : array();
 $alergias_valor  = $respuesta_previa['alergias'] ?? '';
@@ -55,6 +56,15 @@ $email_valor     = $respuesta_previa['email'] ?? '';
 			<label for="rsvp-nombre">Nombre y apellidos <span class="rsvp-boda-obligatorio">*</span></label>
 			<input type="text" id="rsvp-nombre" name="nombre_completo" required maxlength="191" value="<?php echo esc_attr( $nombre_valor ); ?>" />
 		</p>
+
+		<?php // Opcional: los tunos se conocen por el mote, así la pareja los reconoce en Confirmaciones. ?>
+		<div class="rsvp-boda-campo rsvp-boda-tuno">
+			<label class="rsvp-boda-tuno__casilla"><input type="checkbox" id="rsvp-es-tuno" name="es_tuno" value="1" <?php checked( '' !== $mote_valor ); ?> /> Soy tuno/a</label>
+			<p class="rsvp-boda-tuno__mote" id="rsvp-boda-bloque-mote" <?php echo '' !== $mote_valor ? '' : 'hidden'; ?>>
+				<label for="rsvp-mote">Tu mote en la tuna</label>
+				<input type="text" id="rsvp-mote" name="mote" maxlength="100" value="<?php echo esc_attr( $mote_valor ); ?>" />
+			</p>
+		</div>
 
 		<fieldset class="rsvp-boda-campo">
 			<legend>¿Asistes? <span class="rsvp-boda-obligatorio">*</span></legend>

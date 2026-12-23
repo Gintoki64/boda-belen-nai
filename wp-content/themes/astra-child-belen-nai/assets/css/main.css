@@ -728,11 +728,27 @@ img {
 	padding: 0;
 }
 
+/* Móvil: nombre arriba y hora/nota debajo, así todas las paradas quedan alineadas igual
+   aunque el nombre tenga distinta longitud ("Villarrasa" vs "Jardines de Murillo"). */
 .boda-transporte__paradas li {
 	display: flex;
-	justify-content: space-between;
+	flex-direction: column;
+	gap: 0.15em;
 	padding: 0.6em 0;
 	border-bottom: 1px dashed rgba(31, 58, 110, 0.2);
+}
+
+@media (min-width: 600px) {
+	.boda-transporte__paradas li {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1em;
+	}
+
+	.boda-transporte__hora {
+		text-align: right;
+	}
 }
 
 /* ---------- Regalo ---------- */
@@ -883,4 +899,18 @@ img {
 	.rsvp-boda-enviada {
 		animation: none;
 	}
+}
+
+/* "Soy tuno/a": casilla en línea y, al marcarla, el campo del mote con el mismo filete que los acompañantes. */
+.rsvp-boda-form .rsvp-boda-tuno__casilla {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	font-weight: 400;
+}
+
+.rsvp-boda-tuno__mote {
+	border-left: 2px solid rgba(217, 164, 65, 0.6);
+	padding-left: 0.9em;
+	margin: 0.6em 0 0;
 }

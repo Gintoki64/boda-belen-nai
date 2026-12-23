@@ -48,6 +48,7 @@ class RSVP_Boda_Activator {
 			token_edicion VARCHAR(64) NOT NULL,
 			nombre_completo VARCHAR(191) NOT NULL,
 			nombre_normalizado VARCHAR(191) NOT NULL,
+			mote VARCHAR(100) NOT NULL DEFAULT '',
 			asiste VARCHAR(3) NOT NULL,
 			num_acompanantes SMALLINT UNSIGNED NOT NULL DEFAULT 0,
 			acompanantes LONGTEXT NULL,

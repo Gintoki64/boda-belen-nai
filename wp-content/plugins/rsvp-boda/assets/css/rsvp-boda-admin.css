@@ -1000,3 +1000,16 @@ a.rsvp-boda-contador--enlace:focus {
 .rsvp-boda-manual [data-manual-solo-si][hidden] {
 	display: none;
 }
+
+/* Mote de tuno debajo del nombre en Confirmaciones. */
+.rsvp-boda-mote {
+	color: #752a22;
+	font-size: 12px;
+	font-style: italic;
+}
+
+/* Mote de tuno junto al nombre en las tarjetas de Mesas. */
+.rsvp-boda-mesas-persona__mote {
+	color: #752a22;
+	font-style: italic;
+}

@@ -19,6 +19,18 @@
 		const campoTelefono       = document.getElementById( 'rsvp-telefono' );
 		const marcaObligatorio    = document.getElementById( 'rsvp-telefono-obligatorio' );
 		const marcaOpcional       = document.getElementById( 'rsvp-telefono-opcional' );
+		const casillaTuno         = document.getElementById( 'rsvp-es-tuno' );
+		const bloqueMote          = document.getElementById( 'rsvp-boda-bloque-mote' );
+
+		// "Soy tuno/a" enseña el campo del mote (el servidor solo lo guarda con la casilla marcada).
+		function actualizarMote() {
+			if ( casillaTuno && bloqueMote ) {
+				bloqueMote.hidden = ! casillaTuno.checked;
+			}
+		}
+		if ( casillaTuno ) {
+			casillaTuno.addEventListener( 'change', actualizarMote );
+		}
 
 		let acompanantesPrevios = [];
 		const scriptPrevios = document.getElementById( 'rsvp-boda-acompanantes-previos' );
@@ -216,6 +228,10 @@
 				radiosAsiste.forEach( function ( radio ) {
 					radio.checked = false;
 				} );
+				if ( casillaTuno ) {
+					casillaTuno.checked = false;
+					actualizarMote();
+				}
 				form.querySelectorAll( 'input[name="necesita_bus"]' ).forEach( function ( radio ) {
 					radio.checked = 'no' === radio.value;
 				} );

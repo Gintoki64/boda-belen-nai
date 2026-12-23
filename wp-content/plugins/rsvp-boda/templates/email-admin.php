@@ -16,6 +16,9 @@ $acompanantes = rsvp_boda_decodificar_acompanantes( $respuesta['acompanantes'] )
 	<?php endif; ?>
 	<table cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
 		<tr><td><strong>Nombre</strong></td><td><?php echo esc_html( $respuesta['nombre_completo'] ); ?></td></tr>
+		<?php if ( ! empty( $respuesta['mote'] ) ) : ?>
+			<tr><td><strong>Mote de tuno</strong></td><td><?php echo esc_html( $respuesta['mote'] ); ?></td></tr>
+		<?php endif; ?>
 		<tr><td><strong>Asiste</strong></td><td><?php echo 'si' === $respuesta['asiste'] ? 'Sí' : 'No'; ?></td></tr>
 		<tr><td><strong>Acompañantes</strong></td><td><?php echo esc_html( $respuesta['num_acompanantes'] . ( $acompanantes ? ': ' . rsvp_boda_acompanantes_texto( $acompanantes ) : '' ) ); ?></td></tr>
 		<tr><td><strong>Alergias</strong></td><td><?php echo esc_html( $respuesta['alergias'] ?: '—' ); ?></td></tr>

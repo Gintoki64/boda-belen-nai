@@ -139,6 +139,8 @@ class RSVP_Boda_Ajax {
 		$datos = array(
 			'nombre_completo'    => $nombre_completo,
 			'nombre_normalizado' => rsvp_boda_recortar( rsvp_boda_normalizar_nombre( $nombre_completo ), 191 ),
+			// Solo si marcó "Soy tuno/a"; si la desmarca al editar, el mote se borra.
+			'mote'               => '1' === ( $_POST['es_tuno'] ?? '' ) ? rsvp_boda_recortar( sanitize_text_field( wp_unslash( $_POST['mote'] ?? '' ) ), 100 ) : '',
 			'asiste'             => $asiste,
 			'num_acompanantes'   => $num_acompanantes,
 			'acompanantes'       => wp_json_encode( $acompanantes ),

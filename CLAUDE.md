@@ -585,7 +585,7 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   vuelta, que os llevarán a Villarrasa y a Sevilla: uno a las 21:00 y otro a las 00:00 (medianoche), cuando acabe la
   barra libre."
 - Lista de invitados en **Google Sheets** ("Invitados boda Belén & Nai", Drive del novio, compartida como editora
-  con Belén, privada). Es la buena; `invitados_final2_bonito.xlsx` (ignorado por git) queda de copia.
+  con Belén: su Gmail desde el 2026-12-01; a su Hotmail no le llegó el aviso y sigue como editora; privada). Es la buena; `invitados_final2_bonito.xlsx` (ignorado por git) queda de copia.
 - **Correos a spam (2026-11-30) → resuelto dejando Brevo**: en el DNS ya no estaban los registros de Brevo (`brevo-code`,
   `brevo1/brevo2._domainkey`) y no se encontró con qué correo se registró la cuenta de Brevo (no es el Gmail del novio).
   **La web ahora manda por el buzón de Hostinger**: SMTP `smtp.hostinger.com`, puerto 465, usuario `boda@bodabelennai.es`,
@@ -593,3 +593,20 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
   Correo de prueba recibido en Gmail con SPF, DKIM (`hostingermail-a`) y DMARC en pass. Si se borra esa contraseña de
   aplicación, la web deja de mandar correos. El plan de correo es "Starter Business Email Free Trial", **caduca 2027-10-08**.
   Al dar de baja: borrar la contraseña de aplicación "Web boda"; Brevo y sus DNS ya no hacen falta.
+
+## Cambios del 2026-12-01
+- Excel de invitados compartido también como editora con su Gmail (a la de Hotmail no le llegó el aviso).
+- **Paradas del autobús alineadas en móvil** (main.css, subido por FTPS y verificado): `.boda-transporte__paradas li`
+  en columna (nombre arriba, "Ubicación exacta y hora por confirmar" debajo) por debajo de 600px; en fila con el texto
+  a la derecha a partir de 600px. Antes, con `space-between`, el texto empezaba en distinto sitio según lo largo del
+  nombre ("Villarrasa" vs "Jardines de Murillo").
+- **Mote de tuno** (subido por FTPS y verificado): columna nueva `mote VARCHAR(100) NOT NULL DEFAULT ''` en
+  `wp_rsvp_boda` (DB version **1.2.0**). En el formulario, casilla "Soy tuno/a" (`es_tuno`) bajo el nombre que
+  enseña "Tu mote en la tuna" (`mote`); el servidor solo guarda el mote con la casilla marcada (desmarcarla al
+  editar lo borra). Solo del titular, no de los acompañantes. Se ve en Confirmaciones bajo el nombre
+  ("Tuno/a: «X»", `.rsvp-boda-mote`) con vista "Tunos", en el CSV (columna "Mote de tuno"), en el correo a la
+  pareja y en Añadir/Editar confirmación (campo "Mote de tuno/a"). Comprobado: la casilla abre el campo en la
+  web y Confirmaciones/vista Tunos/Añadir cargan sin error; aún no hay ninguna respuesta con mote.
+- **Mote también en Mesas** (subido y verificado: la página carga con sus 20 tarjetas y el JS nuevo): `personas()`
+  lee `r.mote` y lo pasa en la persona titular (`mote`); la tarjeta lo pinta tras el nombre (`.rsvp-boda-mesas-persona__mote`,
+  granate en cursiva, «X»), el buscador también encuentra por mote y la hoja de imprimir pone «Nombre «mote»».

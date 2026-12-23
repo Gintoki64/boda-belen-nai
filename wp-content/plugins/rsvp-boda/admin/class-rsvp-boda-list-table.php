@@ -72,6 +72,11 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 				esc_url( add_query_arg( 'vista', 'canciones', $base ) ),
 				'canciones' === $vista_actual ? ' class="current"' : ''
 			),
+			'tunos'      => sprintf(
+				'<a href="%s"%s>Tunos</a>',
+				esc_url( add_query_arg( 'vista', 'tunos', $base ) ),
+				'tunos' === $vista_actual ? ' class="current"' : ''
+			),
 			'duplicados' => sprintf(
 				'<a href="%s"%s>Posibles duplicados (%d)</a>',
 				esc_url( add_query_arg( 'vista', 'duplicados', $base ) ),
@@ -122,6 +127,11 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 
 		if ( RSVP_Boda_Manual::es_a_mano( $item ) ) {
 			$resaltado .= ' <span class="rsvp-boda-badge" title="Apuntada por vosotros desde Añadir confirmación, no por la web">a mano</span>';
+		}
+
+		$mote = trim( (string) ( $item['mote'] ?? '' ) );
+		if ( '' !== $mote ) {
+			$resaltado .= '<br><span class="rsvp-boda-mote" title="Tuno/a">Tuno/a: «' . esc_html( $mote ) . '»</span>';
 		}
 
 		return '<strong>' . esc_html( $item['nombre_completo'] ) . '</strong>' . $resaltado
@@ -269,6 +279,8 @@ class RSVP_Boda_List_Table extends WP_List_Table {
 			$where[] = "((alergias IS NOT NULL AND alergias != '') OR acompanantes REGEXP '\"alergias\":\"[^\"]')";
 		} elseif ( 'canciones' === $vista ) {
 			$where[] = "cancion IS NOT NULL AND cancion != ''";
+		} elseif ( 'tunos' === $vista ) {
+			$where[] = "mote != ''";
 		} elseif ( 'duplicados' === $vista ) {
 			if ( ! $this->ids_duplicados ) {
 				$where[] = '1=0';

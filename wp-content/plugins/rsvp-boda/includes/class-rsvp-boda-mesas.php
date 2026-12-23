@@ -80,7 +80,7 @@ class RSVP_Boda_Mesas {
 		$tabla_i = rsvp_boda_tabla_invitados();
 
 		$filas = $wpdb->get_results(
-			"SELECT r.id, r.nombre_completo, r.num_acompanantes, r.acompanantes, r.alergias, r.menu_infantil, i.grupo
+			"SELECT r.id, r.nombre_completo, r.mote, r.num_acompanantes, r.acompanantes, r.alergias, r.menu_infantil, i.grupo
 			FROM {$tabla_r} r
 			LEFT JOIN {$tabla_i} i ON i.slug = r.guest_slug
 			WHERE r.asiste = 'si'
@@ -105,6 +105,7 @@ class RSVP_Boda_Mesas {
 				'respuesta'     => $id,
 				'nombre'        => $titular,
 				'tipo'          => 'titular',
+				'mote'          => trim( (string) ( $fila['mote'] ?? '' ) ),
 				'de'            => '',
 				'grupo'         => $grupo,
 				'nota'          => '',

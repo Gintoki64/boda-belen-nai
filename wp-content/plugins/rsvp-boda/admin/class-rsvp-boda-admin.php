@@ -108,7 +108,7 @@ class RSVP_Boda_Admin {
 
 		fputcsv(
 			$salida,
-			array( 'Nombre', 'Asiste', 'Acompañantes', 'Nombres acompañantes', 'Alergias', 'Menú infantil', 'Autobús', 'Parada', 'Canción', 'Teléfono', 'Email', 'Fecha' ),
+			array( 'Nombre', 'Mote de tuno', 'Asiste', 'Acompañantes', 'Nombres acompañantes', 'Alergias', 'Menú infantil', 'Autobús', 'Parada', 'Canción', 'Teléfono', 'Email', 'Fecha' ),
 			';'
 		);
 
@@ -118,6 +118,7 @@ class RSVP_Boda_Admin {
 				$salida,
 				array_map( array( $this, 'neutralizar_formula_csv' ), array(
 					$fila['nombre_completo'],
+					$fila['mote'] ?? '',
 					'si' === $fila['asiste'] ? 'Sí' : 'No',
 					$fila['num_acompanantes'],
 					$acompanantes,

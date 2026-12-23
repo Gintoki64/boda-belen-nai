@@ -139,7 +139,7 @@
 	function tarjeta( persona, enLibres ) {
 		var $li = $( '<li class="rsvp-boda-mesas-persona" tabindex="0"></li>' )
 			.attr( 'data-clave', persona.clave )
-			.attr( 'data-buscar', normalizar( persona.nombre + ' ' + persona.de + ' ' + persona.grupo ) );
+			.attr( 'data-buscar', normalizar( persona.nombre + ' ' + ( persona.mote || '' ) + ' ' + persona.de + ' ' + persona.grupo ) );
 
 		if ( persona.clave === seleccionada ) {
 			$li.addClass( 'is-seleccionada' );
@@ -147,6 +147,9 @@
 		$li.addClass( 'rsvp-boda-mesas-persona--' + persona.tipo );
 
 		$( '<span class="rsvp-boda-mesas-persona__nombre"></span>' ).text( persona.nombre ).appendTo( $li );
+		if ( persona.mote ) {
+			$( '<span class="rsvp-boda-mesas-persona__mote"></span>' ).text( ' «' + persona.mote + '»' ).attr( 'title', 'Mote de tuno/a' ).appendTo( $li );
+		}
 
 		var $insignias = $( '<span class="rsvp-boda-mesas-persona__insignias"></span>' );
 		if ( persona.menu_infantil ) {
@@ -594,7 +597,7 @@
 		if ( persona.alergias ) {
 			extras.push( 'alergias: ' + persona.alergias );
 		}
-		var $li = $( '<li></li>' ).text( persona.nombre );
+		var $li = $( '<li></li>' ).text( persona.nombre + ( persona.mote ? ' «' + persona.mote + '»' : '' ) );
 		if ( extras.length ) {
 			$( '<span class="rsvp-boda-mesas-impresion__extra"></span>' ).text( ' (' + extras.join( '; ' ) + ')' ).appendTo( $li );
 		}

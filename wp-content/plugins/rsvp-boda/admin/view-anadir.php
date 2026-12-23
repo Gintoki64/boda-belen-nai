@@ -57,6 +57,11 @@ $hay_bus = '1' === rsvp_boda_get_option( 'bus_activado', '0' ) || 'si' === $valo
 				<td><input type="text" id="manual-nombre" name="nombre_completo" class="regular-text" required maxlength="191" value="<?php echo esc_attr( $valor( 'nombre_completo' ) ); ?>" placeholder="Rosalía García Pérez" /></td>
 			</tr>
 			<tr>
+				<th scope="row"><label for="manual-mote">Mote de tuno/a (opcional)</label></th>
+				<td><input type="text" id="manual-mote" name="mote" class="regular-text" maxlength="100" value="<?php echo esc_attr( $valor( 'mote' ) ); ?>" />
+				<p class="description">Solo si es tuno/a. Déjalo vacío si no.</p></td>
+			</tr>
+			<tr>
 				<th scope="row">¿Viene?</th>
 				<td>
 					<label><input type="radio" name="asiste" value="si" <?php checked( 'si', $asiste ); ?> /> Sí, viene</label>

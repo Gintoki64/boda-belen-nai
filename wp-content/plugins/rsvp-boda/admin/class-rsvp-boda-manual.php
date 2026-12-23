@@ -99,6 +99,7 @@ class RSVP_Boda_Manual {
 		$datos = array(
 			'nombre_completo'    => $nombre,
 			'nombre_normalizado' => rsvp_boda_recortar( rsvp_boda_normalizar_nombre( $nombre ), 191 ),
+			'mote'               => rsvp_boda_recortar( sanitize_text_field( wp_unslash( $_POST['mote'] ?? '' ) ), 100 ),
 			'asiste'             => $asiste,
 			'num_acompanantes'   => count( $acompanantes ),
 			'acompanantes'       => wp_json_encode( $acompanantes ),
