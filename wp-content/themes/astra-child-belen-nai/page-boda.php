@@ -32,6 +32,5 @@ get_header();
 	<?php get_template_part( 'template-parts/section', 'regalo' ); ?>
 <?php endif; ?>
 <?php get_template_part( 'template-parts/section', 'rsvp' ); ?>
-<?php get_template_part( 'template-parts/section', 'contacto' ); ?>
 
 <?php get_footer(); ?>

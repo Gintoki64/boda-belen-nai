@@ -610,3 +610,9 @@ Ordenado por importancia: primero lo que cuesta dinero, luego datos personales, 
 - **Mote también en Mesas** (subido y verificado: la página carga con sus 20 tarjetas y el JS nuevo): `personas()`
   lee `r.mote` y lo pasa en la persona titular (`mote`); la tarjeta lo pinta tras el nombre (`.rsvp-boda-mesas-persona__mote`,
   granate en cursiva, «X»), el buscador también encuentra por mote y la hoja de imprimir pone «Nombre «mote»».
+
+## Cambios del 2026-12-23
+- **Quitados los teléfonos de la portada** (subido por FTPS y verificado: 200 y ningún `tel:`): `page-boda.php` ya no
+  carga `section-contacto.php`, por los bots de spam. El archivo se conserva. Los ajustes `telefono_contacto` y
+  `telefono_contacto_2` **no se vacían**: los usan el correo al invitado, los avisos de error del formulario y el texto
+  de plazo cerrado (que volverá a enseñar el teléfono de Nai en la web cuando se desactive el formulario).
